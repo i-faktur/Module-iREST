@@ -12,6 +12,16 @@
             "write": false
         },
         {
+            "key": "commande.creer",
+            "bits": 0,
+            "write": true
+        },
+        {
+            "key": "commande.lire",
+            "bits": 0,
+            "write": false
+        },
+        {
             "key": "contrat.lire",
             "bits": 0,
             "write": false
@@ -33,6 +43,16 @@
         },
         {
             "key": "produit.lire",
+            "bits": 0,
+            "write": false
+        },
+        {
+            "key": "propal.creer",
+            "bits": 0,
+            "write": true
+        },
+        {
+            "key": "propal.lire",
             "bits": 0,
             "write": false
         },
