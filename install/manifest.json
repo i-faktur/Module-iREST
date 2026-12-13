@@ -47,12 +47,12 @@
             "write": false
         },
         {
-            "key": "propal.creer",
+            "key": "propale.creer",
             "bits": 0,
             "write": true
         },
         {
-            "key": "propal.lire",
+            "key": "propale.lire",
             "bits": 0,
             "write": false
         },
