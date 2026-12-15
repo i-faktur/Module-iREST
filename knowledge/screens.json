@@ -1,0 +1,11 @@
+{
+	"format": "imweb-screens",
+	"format_version": "0.2.0",
+	"software": "dolibarr",
+	"component": "irest",
+	"completes": [
+		"dolibarr/societe",
+		"dolibarr/contract"
+	],
+	"screens": []
+}

@@ -67,6 +67,9 @@ class modIrest extends DolibarrModules
 			'js' => array(),
 			'hooks' => array(),
 			'moduleforexternal' => 0,
+			// Registers the module with i-Context (i-context:RFC-0001, P1; local:STD-0003, D15): its component and its
+			// relations are read in knowledge/screens.json; passive, no dependency either way
+			'icontext' => array('contract' => 1, 'source' => 'imweb'),
 		);
 
 		$this->dirs = array();

@@ -2,6 +2,14 @@
 
 All notable changes of iRest for Dolibarr. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Registration with i-Context, the contextual help companion (local:STD-0003, D15): the module declares the part
+  `icontext` and, in `knowledge/screens.json`, that it completes the third parties and the contracts of Dolibarr
+  (tab "Banks of hours"). Passive: no check of i-Context. Taken into account after deactivating and reactivating
+  the module.
+
 ## [1.2.0] - 2026-11-24
 
 ### Added
