@@ -10,6 +10,15 @@ All notable changes of iRest for Dolibarr. Versions follow [Semantic Versioning]
   (tab "Banks of hours"). Passive: no check of i-Context. Taken into account after deactivating and reactivating
   the module.
 
+### Changed
+- The installation manifest (`install/manifest.json`), regenerated from the prerequisite catalog of i-REST, now
+  also gives the rights of the quoted services workflow (`quote_projects`): quotes and orders on Dolibarr; projects,
+  project tasks and tickets on GLPI.
+
+### Fixed
+- The rights of the proposals are given under the module `propale`, the name Dolibarr records them under: the
+  setup no longer reports them as "Module disabled".
+
 ## [1.2.0] - 2026-11-24
 
 ### Added
