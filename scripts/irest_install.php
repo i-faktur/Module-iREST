@@ -23,6 +23,9 @@
  *
  * Exit codes: 0 everything is in place, 1 something is missing, 2 waiting for i-REST (no address given), 3 i-REST
  * cannot be reached.
+ *
+ * Everything is done in one entity (local:STD-0004, R6): the entity 1, or the one given by --entity=N with the module
+ * Multicompany. Each entity has its own setup, group and API user, so its own connection in i-REST.
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -40,6 +43,16 @@ if (!is_file($root.'/master.inc.php')) {
 	fwrite(STDERR, "Run this script from its place in htdocs/custom/irest/scripts.\n");
 	exit(1);
 }
+
+$usage = "Usage: irest_install.php [--entity=N] [--write|--read-only] [--generate-token] [--irest-url=URL --irest-key=KEY] [--format=text|json]\n";
+$options = getopt('', array('entity:', 'write', 'read-only', 'generate-token', 'irest-url:', 'irest-key:', 'format:'));
+$entity = (string) ($options['entity'] ?? '1');
+if (!ctype_digit($entity) || (int) $entity < 1) {
+	fwrite(STDERR, $usage);
+	exit(1);
+}
+// Read by master.inc.php when no session is open: the configuration loaded is the one of that entity
+define('DOLENTITY', (int) $entity);
 define('NOSESSION', '1');
 require_once $root.'/master.inc.php';
 dol_include_once('/irest/class/imrstclient.class.php');
@@ -53,17 +66,27 @@ dol_include_once('/irest/class/imrstinstaller.class.php');
  * @var User $user
  */
 
-$options = getopt('', array('write', 'read-only', 'generate-token', 'irest-url:', 'irest-key:', 'format:'));
 $format = (string) ($options['format'] ?? 'text');
 if (!in_array($format, array('text', 'json'), true) || (isset($options['write']) && isset($options['read-only']))) {
-	fwrite(STDERR, "Usage: irest_install.php [--write|--read-only] [--generate-token] [--irest-url=URL --irest-key=KEY] [--format=text|json]\n");
+	fwrite(STDERR, $usage);
 	exit(1);
+}
+if ((int) $conf->entity !== (int) $entity) {
+	fwrite(STDERR, "The entity ".$entity." could not be selected (variable dol_entity of the environment?).\n");
+	exit(1);
+}
+if ((int) $entity !== 1) {
+	$resql = isModEnabled('multicompany') ? $db->query('SELECT rowid FROM '.$db->prefix().'entity WHERE rowid = '.((int) $entity)) : false;
+	if (!$resql || !$db->fetch_object($resql)) {
+		fwrite(STDERR, "The entity ".$entity." does not exist (module Multicompany).\n");
+		exit(1);
+	}
 }
 $langs->loadLangs(array('admin', 'irest@irest'));
 
 $installer = new ImRstInstaller($db);
 $installed = $installer->install(isset($options['read-only']));
-$output = array('installed' => $installed, 'errors' => array_map(array($langs, 'transnoentitiesnoconv'), $installer->errors));
+$output = array('entity' => (int) $conf->entity, 'installed' => $installed, 'errors' => array_map(array($langs, 'transnoentitiesnoconv'), $installer->errors));
 if (isset($options['generate-token']) && $installed) {
 	$key = $installer->generateKey();
 	if ($key === null) {
@@ -107,6 +130,7 @@ foreach ((array) $installer->states($langs) as $state) {
 if ($format === 'json') {
 	echo json_encode($output, JSON_UNESCAPED_SLASHES)."\n";
 } else {
+	echo str_pad('entity', 40).$output['entity']."\n";
 	foreach ($output['states'] as $code => $status) {
 		echo str_pad($code, 40).$status."\n";
 	}

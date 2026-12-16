@@ -18,7 +18,13 @@ All notable changes of iRest for Dolibarr. Versions follow [Semantic Versioning]
   tab says it needs the mode read: i-REST writes no document of the affairs. Needs the routes
   `/api/v1/quote-projects` of i-REST. Taken into account after deactivating and reactivating the module (tabs, right).
 
+- Option `--entity=N` of `scripts/irest_install.php`: installs and configures i-REST in another entity than the first
+  one, with the module Multicompany (local:STD-0004, R6); the entity is checked and given in the output (key `entity`
+  in JSON, first line in text).
+
 ### Changed
+- The README and the class `ImRstClient` state that the whole setup is per entity with the module Multicompany: one
+  connection in i-REST per entity.
 - The installation manifest (`install/manifest.json`), regenerated from the prerequisite catalog of i-REST, now
   also gives the rights of the quoted services workflow (`quote_projects`): quotes and orders on Dolibarr; projects,
   project tasks and tickets on GLPI.

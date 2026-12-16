@@ -43,6 +43,15 @@ approval.
       tab "Affair" works in read mode only (decision of 2026-12-16);
       showing them in push mode needs i-REST to write a document per
       affair, and the decisions on the overruns a way back to i-REST
+- [ ] [P2] (decision-maker) Multicompany compliance (local:STD-0004, R6),
+      review of 2026-12-16 in `.claude/notes/2026-12-16-bilan-multisociete.md`:
+      mostly compliant, the `IM_RST_*` settings are per entity. E1 (option
+      `--entity=N` of `scripts/irest_install.php`) and E3 (`README.md`,
+      docblock of `ImRstClient`) written on 2026-12-16 on approval, not
+      committed. Left: E2, API user in `MULTICOMPANY_TRANSVERSE_MODE`, to
+      check by a test; install Multicompany with two entities on DoliDev to
+      run the R6 test (test register irest-dolibarr:REF-0002); tell i-REST
+      about the header `DOLAPIENTITY` (repository `i-faktur/i-REST`)
 - [ ] [P2] Check the module against the Dolibarr 24 sources before a
       delivery (`need_dolibarr_version` 23, targets 23 and 24)
 - [ ] [P2] (decision-maker) Submodule of `Dolibarr-i-faktur` (SellYourSaas

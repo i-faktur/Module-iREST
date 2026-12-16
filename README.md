@@ -56,7 +56,8 @@ Version 1.0.0 was never released. i-REST 1.0.0-rc.1 and 1.0.0-rc.2 have no API f
 2. *Home > Setup > Modules*: enable *iRest for Dolibarr*. On a Dolibarr not yet configured for i-REST, this creates the
    module API REST, the group *i-REST API* with its rights and the API user `irest`; tab *Installation*: check their
    state and generate the API key, shown once, to copy into the i-REST connection. From the command line, as the user
-   of the site: `php htdocs/custom/irest/scripts/irest_install.php --generate-token --format=json`.
+   of the site: `php htdocs/custom/irest/scripts/irest_install.php --generate-token --format=json` (option
+   `--entity=N` for another entity than the first one, with the module Multicompany).
 3. Mode read: in i-REST, screen of the Dolibarr connection, *Companion application*: issue a key; then setup of the
    module: address of i-REST, key, then *Test the connection to i-REST*.
    Mode push: in i-REST, same screen, choose the mode push; give the API user of i-REST the right *Write the data
@@ -67,6 +68,11 @@ Version 1.0.0 was never released. i-REST 1.0.0-rc.1 and 1.0.0-rc.2 have no API f
 
 The key is stored encrypted (`dolEncrypt()`, constant `IM_RST_API_KEY`); errors of the calls to i-REST go to the
 Dolibarr log, never the key.
+
+With the module Multicompany, everything is set per entity: address of i-REST, key, mode and time-out (constants
+`IM_RST_API_URL`, `IM_RST_API_KEY`, `IM_RST_MODE`, `IM_RST_TIMEOUT`), group *i-REST API* and API user, documents
+written by i-REST. Each entity is thus its own connection in i-REST: install and configure the module in each entity
+that uses i-REST. In mode push, i-REST writes into the entity of its API user (header `DOLAPIENTITY` recommended).
 
 ## License
 

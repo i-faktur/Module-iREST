@@ -83,6 +83,10 @@ class ImRstClient
 
 	/**
 	 * Client of the setup of the module (constants of the current entity).
+	 *
+	 * The address, the key, the mode and the time-out are set per entity (local:STD-0004, R6): saveMode() and
+	 * saveSetup() write them in $conf->entity, getDolGlobal*() reads the configuration of the current entity. Each
+	 * entity is thus its own connection in i-REST, and a module that reuses this client gets the one of its entity.
 	 */
 	public function __construct()
 	{
