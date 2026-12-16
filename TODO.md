@@ -35,11 +35,13 @@ approval.
       `ChangeLog.md` section keeping these entries. Done on 2026-12-16:
       version 1.3.0 released, tag `v1.3.0` ("Publie la version 1.3.0",
       irest-dolibarr:REF-0001, J-014)
-- [ ] [P1] (decision-maker) Release 1.3.1 (irest-dolibarr:REF-0001, J-015):
+- [x] [P1] (decision-maker) Release 1.3.1 (irest-dolibarr:REF-0001, J-015):
       code done on 2026-12-16 (Q4, Q5, Q9, Q10, Q12, part of E8, with the
       surcharge prerequisites of `95d03c1`); left: version number and date
-      of the `ChangeLog.md`, tag and push; then tell the session of i-REST, which recommends the
-      companion version. Trials: test register R-034 to R-041
+      of the `ChangeLog.md`, tag and push; then tell the session of i-REST,
+      which recommends the companion version. Trials: test register R-034
+      to R-041. Done on 2026-12-16: version 1.3.1 released, tag `v1.3.1`
+      ("Publie la 1.3.1", irest-dolibarr:REF-0001, J-016)
 - [ ] [P2] Cause of the first opening of "Preparation" in push mode that
       wrote no report to i-REST (2026-11-22, not found: the Dolibarr log
       was not readable from the container); the page now reports a report

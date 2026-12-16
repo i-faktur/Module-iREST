@@ -2,7 +2,7 @@
 
 All notable changes of iRest for Dolibarr. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.3.1] - 2026-12-16
 
 ### Added
 - Prerequisites of the surcharges of i-REST (irest:SPEC-0001, "Majorations"; irest:REF-0001, J-120): extra fields of
