@@ -62,8 +62,12 @@ approval.
       irest-dolibarr:REF-0002, R-011 to R-014). Left: run the install script
       with `--entity` (R-013, as the user of the site); E2, API user in
       `MULTICOMPANY_TRANSVERSE_MODE` (R-014), not tested yet.
-- [ ] [P2] Check the module against the Dolibarr 24 sources before a
-      delivery (`need_dolibarr_version` 23, targets 23 and 24)
+- [x] [P2] Check the module against the Dolibarr 24 sources before a
+      delivery (`need_dolibarr_version` 23, targets 23 and 24). Done on
+      2026-12-16: the step `phpstan` of the gate analyses the module
+      against the sources of DoliDev (Dolibarr 24.0.4), 0 error at level 6
+      with 1.3.1; the functions moved in 24 (`dolEncrypt()`,
+      `dolDecrypt()`) were also checked in the 23 sources
 - [ ] [P2] (decision-maker) Submodule of `Dolibarr-i-faktur` (SellYourSaas
       instances): to decide when the package is made (local:FLOW-0001)
 - [ ] [P3] Report the entries of `.claude/notes/documentation-utilisateur.md`
