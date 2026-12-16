@@ -2,7 +2,7 @@
 
 All notable changes of iRest for Dolibarr. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased] - 1.3.0
+## [1.3.0] - 2026-12-16
 
 ### Added
 - Registration with i-Context, the contextual help companion (local:STD-0003, D15): the module declares the part
@@ -23,6 +23,8 @@ All notable changes of iRest for Dolibarr. Versions follow [Semantic Versioning]
   in JSON, first line in text).
 
 ### Changed
+- The README says that the module *API REST* of Dolibarr is needed in both modes: it is a dependency of the module
+  since 1.2.0.
 - The README and the class `ImRstClient` state that the whole setup is per entity with the module Multicompany: one
   connection in i-REST per entity.
 - The installation manifest (`install/manifest.json`), regenerated from the prerequisite catalog of i-REST, now

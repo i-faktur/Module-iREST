@@ -46,7 +46,7 @@ group, user, rights).
 | Releases | tag `v<version>`; `.github/workflows/release.yml` checks the PHP syntax and builds `module_irest-<version>.zip` |
 | Install folder in Dolibarr | `htdocs/custom/irest` (folder and class names `irest` / `modIrest` are imposed) |
 | Working clone on im-dev | `/volume1/web/Module-iREST` (local development) |
-| Test instance | DoliDev (`dolidev.i-motion.syno`, Dolibarr 23.0.1), link `/volume1/web/DoliDev/htdocs/custom/irest -> /volume1/web/Module-iREST` (absolute, not in git); connection 1 of the development i-REST |
+| Test instance | DoliDev (`dolidev.i-motion.syno`, Dolibarr 24.0.4 on 2026-12-16), link `/volume1/web/DoliDev/htdocs/custom/irest -> /volume1/web/Module-iREST` (absolute, not in git); connection 1 of the development i-REST |
 | i-REST side | `i-faktur/i-REST` (`/volume1/web/i-REST`), space `irest` of the hub |
 | Other companion | `i-faktur/glpi-plugin-irest` (`/volume1/web/glpi-plugin-irest`), space `irest-glpi` of the hub (connected on 2026-12-16) |
 | Agent notes (not versioned) | `.claude/notes/`: user documentation changes. The former context is archived as `#Archives/Module-iREST-contexte.2026-12-16.md` |

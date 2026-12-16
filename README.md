@@ -29,8 +29,8 @@ shows what i-REST computes and creates what i-REST declares, in one of two modes
 - Dolibarr 23 or 24 (modules Third parties and Contracts), PHP 8.1 or later.
 - Mode read: i-REST reachable from the Dolibarr server (server to server: the browsers of the users never call
   i-REST).
-- Mode push: module *API REST* of Dolibarr enabled, and the mode push chosen in i-REST on its Dolibarr
-  connection.
+- Module *API REST* of Dolibarr, in both modes: a dependency of the module since 1.2.0, enabled with it.
+- Mode push: the mode push chosen in i-REST on its Dolibarr connection.
 
 ## Versions
 
@@ -43,7 +43,7 @@ download), and refuses an older one (calls answered `426` in mode read, nothing 
 | --- | --- | --- |
 | 1.1.0 | 1.0.0 or later | read, push |
 | 1.2.0 | 1.0.0 or later | read, push, setup at the installation (manifest exported by i-REST) |
-| 1.3.0 | with the routes `/api/v1/quote-projects` | as 1.2.0; tab "Affair" of the quoted services in read only |
+| 1.3.0 | with the routes `/api/v1/quote-projects` | as 1.2.0; tab "Affair" of the quoted services in read only; option `--entity` of the install script |
 
 Version 1.0.0 was never released. i-REST 1.0.0-rc.1 and 1.0.0-rc.2 have no API for the companion applications.
 

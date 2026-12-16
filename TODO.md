@@ -18,7 +18,6 @@ Guide: `PILOTAGE.md`. Light decisions: `irest-dolibarr:REF-0001` (hub).
 
 No open P0.
 
-- P1 — Release the three commits made since 1.2.0
 
 ## Current development
 
@@ -27,13 +26,15 @@ Open points carried over from `.claude/notes/contexte.md` (archived on
 state check of 2026-12-16. Nothing below is done; everything is done on
 approval.
 
-- [ ] [P1] (decision-maker) Release the three commits made since 1.2.0
+- [x] [P1] (decision-maker) Release the three commits made since 1.2.0
       (`f56f526` rights of the quoted services, `b01e27e` rights of the
       proposals under `propale`, `fb1e077` registration with i-Context):
       version number (1.2.1 or 1.3.0), date of the `ChangeLog.md`, tag and
       push. 2026-12-16: the tab "Affair" of the quoted services (lot 5e1 of
       irest:SPEC-0013) sets the version to 1.3.0, its
-      `ChangeLog.md` section keeping these entries
+      `ChangeLog.md` section keeping these entries. Done on 2026-12-16:
+      version 1.3.0 released, tag `v1.3.0` ("Publie la version 1.3.0",
+      irest-dolibarr:REF-0001, J-014)
 - [ ] [P2] Cause of the first opening of "Preparation" in push mode that
       wrote no report to i-REST (2026-11-22, not found: the Dolibarr log
       was not readable from the container); the page now reports a report
@@ -98,12 +99,16 @@ Q6 is the P2 line on the report not sent, in "Current development" above.
 - [ ] [P2] (decision-maker) Q9: accept the list of API versions decided by
       irest:ADR-0007, D7 instead of the strict equality in `ImRstClient`
       (irest-dolibarr:SPEC-0002); default: with the next version
-- [ ] [P3] (decision-maker) Q7: say in `README.md` that the module "API
+- [x] [P3] (decision-maker) Q7: say in `README.md` that the module "API
       REST" is required in both modes since 1.2.0
-      (irest-dolibarr:ADR-0001); default: with the next release
-- [ ] [P3] (decision-maker) Q8: write "23 (24 not checked yet)" in
+      (irest-dolibarr:ADR-0001); default: with the next release. Done with
+      the release 1.3.0, on 2026-12-16
+- [x] [P3] (decision-maker) Q8: write "23 (24 not checked yet)" in
       `README.md` until Dolibarr 24 is checked, see the line on Dolibarr 24
-      above (irest-dolibarr:ADR-0001); default: with the next release
+      above (irest-dolibarr:ADR-0001); default: with the next release.
+      Closed on 2026-12-16 without change: DoliDev runs Dolibarr 24.0.4,
+      where the trials of 1.3.0 were made; "23 or 24" is kept (decision of
+      the decision-maker, "Garder « 23 or 24 »")
 - [ ] [P3] (decision-maker) Q12: show an error when the mode could not be
       saved (`admin/setup.php`) (irest-dolibarr:SPEC-0002); default: yes,
       minor fix

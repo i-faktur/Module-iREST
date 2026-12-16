@@ -1,3 +1,6 @@
 * text=auto eol=lf
 .gitattributes export-ignore
 .github export-ignore
+PILOTAGE.md export-ignore
+TODO.md export-ignore
+verifier.json export-ignore
