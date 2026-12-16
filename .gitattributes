@@ -1,5 +1,8 @@
 * text=auto eol=lf
 .gitattributes export-ignore
+.gitignore export-ignore
+dev export-ignore
+phpstan.neon.dist export-ignore
 .github export-ignore
 PILOTAGE.md export-ignore
 TODO.md export-ignore

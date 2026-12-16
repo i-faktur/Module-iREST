@@ -38,8 +38,12 @@ dol_include_once('/irest/class/imrstdocument.class.php');
  */
 class ImRstClient
 {
-	/** Version of the API of i-REST this module speaks. */
-	const API_VERSION = 1;
+	/**
+	 * Versions of the API of i-REST this module speaks. The number only changes on a breaking change, and i-REST then
+	 * serves the old and the new version for a while (irest:ADR-0007, D7): a list, so that a version of the module
+	 * can accept the next one before i-REST switches.
+	 */
+	const SUPPORTED_API_VERSIONS = array(1);
 
 	/** Version of the module, sent to i-REST. */
 	const MODULE_VERSION = '1.3.0';
@@ -112,7 +116,7 @@ class ImRstClient
 	 *
 	 * @param  DoliDB $db   Database handler
 	 * @param  string $mode MODE_READ or MODE_PUSH
-	 * @return int          1 if OK, -1 if the mode is not valid
+	 * @return int          1 if OK, -1 if the mode is not valid or could not be saved
 	 */
 	public static function saveMode($db, $mode)
 	{
@@ -121,7 +125,11 @@ class ImRstClient
 		if (!in_array($mode, array(self::MODE_READ, self::MODE_PUSH), true)) {
 			return -1;
 		}
-		dolibarr_set_const($db, 'IM_RST_MODE', $mode, 'chaine', 0, '', $conf->entity);
+		if (dolibarr_set_const($db, 'IM_RST_MODE', $mode, 'chaine', 0, '', $conf->entity) < 0) {
+			dol_syslog(__METHOD__.' mode '.$mode.' not saved in entity '.$conf->entity.': '.$db->lasterror(), LOG_ERR);
+
+			return -1;
+		}
 
 		return 1;
 	}
@@ -173,7 +181,8 @@ class ImRstClient
 	public function status()
 	{
 		$status = $this->call('GET', 'status');
-		if ($status !== null && ($status['api'] ?? null) !== self::API_VERSION) {
+		if ($status !== null && !in_array($status['api'] ?? null, self::SUPPORTED_API_VERSIONS, true)) {
+			dol_syslog(__METHOD__.' API version '.json_encode($status['api'] ?? null).' not in '.json_encode(self::SUPPORTED_API_VERSIONS), LOG_WARNING);
 			$this->error = 'unsupported_version';
 			return null;
 		}
@@ -434,6 +443,9 @@ class ImRstClient
 			'invalid_line' => 'IM_RST_ErrorInvalidHours',
 			'glpi_unavailable' => 'IM_RST_ErrorGlpiUnavailable',
 		);
+
+		// Every failure shown to a user is also in the log, to be read without a browser (socle:STD-0004, E8)
+		dol_syslog(__METHOD__.' shown to the user: '.($this->error !== '' ? $this->error : 'unknown').' (mode '.$this->mode.')', LOG_NOTICE);
 
 		return $langs->trans($keys[$this->error] ?? 'IM_RST_ErrorInvalidResponse');
 	}

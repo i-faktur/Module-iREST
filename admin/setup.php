@@ -83,6 +83,8 @@ $action = GETPOST('action', 'aZ09');
 if ($action == 'mode') {
 	if (ImRstClient::saveMode($db, GETPOST('IM_RST_MODE', 'aZ09')) > 0) {
 		setEventMessages($langs->trans('SetupSaved'), null, 'mesgs');
+	} else {
+		setEventMessages($langs->trans('IM_RST_ErrorModeNotSaved'), null, 'errors');
 	}
 	header('Location: '.$_SERVER['PHP_SELF']);
 	exit;

@@ -8,10 +8,29 @@ All notable changes of iRest for Dolibarr. Versions follow [Semantic Versioning]
 - Prerequisites of the surcharges of i-REST (irest:SPEC-0001, "Majorations"; irest:REF-0001, J-120): extra fields of
   type checkbox (its values checked like a list) and link (to a service, parameter given by i-REST) created and
   checked by the page "Preparation"; names of the categories, proposals and orders in the labels of the extra fields.
+- `scripts/irest_install.php` also gives the mode of the entity and the date of the last data written by i-REST
+  (`mode`, `last_push`), and every failure of i-REST shown to a user is written to the Dolibarr log, so that the state
+  of an entity is read without a browser (socle:STD-0004, E8).
+- Release: the form of `install/manifest.json` is checked before the archive is built
+  (`.github/scripts/check-manifest.php`).
+- Gate: static analysis by PHPStan, level 6, against the sources of DoliDev (`phpstan.neon.dist`).
+
+### Changed
+- The module accepts a list of versions of the API of i-REST (`SUPPORTED_API_VERSIONS`, today 1) instead of one
+  version, so that a version of the module can accept the next one before i-REST switches (irest:ADR-0007, D7).
+- Tab "Installation": before its first generation, the key of the API user is shown "To generate" with a neutral badge,
+  not "Missing"; the install script no longer counts it as missing.
 
 ### Fixed
 - A product category declared by i-REST (quoted services, surcharges) is looked for among the product categories: it
   was always reported missing.
+- "Generate the key" had no effect when the Dolibarr option `API_IN_TOKEN_TABLE` is on: the key is now also written
+  to `llx_oauth_token`, where Dolibarr reads it then, and the previous keys of the API user in the entity are removed.
+- When Dolibarr refuses to create the API user or the group, its reason is shown and written to the log.
+- The rights are given to the group even when the API user could not be created.
+- A mode that could not be saved is reported, instead of a silent reload with the previous mode.
+- The activation reports a failure to create the tables of the module (`_load_tables()` answers 0, not a negative
+  number).
 
 ## [1.3.0] - 2026-12-16
 

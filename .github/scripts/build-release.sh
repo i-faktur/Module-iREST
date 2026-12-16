@@ -19,6 +19,8 @@ client=$(sed -n "s/.*const MODULE_VERSION = '\([^']*\)'.*/\1/p" class/imrstclien
 [ "$declared" = "$version" ] || { echo "modIrest declares $declared, the tag is $tag" >&2; exit 1; }
 [ "$client" = "$version" ] || { echo "ImRstClient declares $client, the tag is $tag" >&2; exit 1; }
 grep -q "^## \[$version\]" ChangeLog.md || { echo "No entry for $version in ChangeLog.md" >&2; exit 1; }
+# The manifest read by the installation must have the expected form (J-015, Q5)
+php .github/scripts/check-manifest.php install/manifest.json >&2 || { echo "install/manifest.json is not valid" >&2; exit 1; }
 
 mkdir -p "$dist"
 archive="module_irest-$version.zip"

@@ -157,7 +157,8 @@ class modIrest extends DolibarrModules
 	public function init($options = '')
 	{
 		$result = $this->_load_tables('/irest/sql/');
-		if ($result < 0) {
+		// _load_tables() answers 0 when a table could not be created
+		if ($result <= 0) {
 			return -1;
 		}
 

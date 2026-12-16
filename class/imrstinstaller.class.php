@@ -114,8 +114,9 @@ class ImRstInstaller
 	 * State of each element of the base.
 	 *
 	 * @param  Translate $langs Translations
-	 * @return array<int,array{code:string,label:string,status:string}>|null Status: present, missing, foreign or
-	 *                                                                       unavailable; null without manifest
+	 * @return array<int,array{code:string,label:string,status:string}>|null Status: present, missing, foreign,
+	 *                                                                       unavailable or togenerate (key not
+	 *                                                                       generated yet); null without manifest
 	 */
 	public function states($langs)
 	{
@@ -137,7 +138,12 @@ class ImRstInstaller
 			}
 			$states[] = array('code' => 'right.'.$right['key'], 'label' => $langs->trans('IM_RST_InstallRight', $right['key']), 'status' => $status);
 		}
-		$states[] = array('code' => 'key', 'label' => $langs->trans('IM_RST_InstallKey'), 'status' => $userId > 0 && $this->hasApiKey($userId) ? 'present' : 'missing');
+		$keyStatus = 'missing';
+		if ($userId > 0) {
+			// The key is generated on demand, once the rest is in place: none yet is the expected step, not a fault
+			$keyStatus = $this->hasApiKey($userId) ? 'present' : 'togenerate';
+		}
+		$states[] = array('code' => 'key', 'label' => $langs->trans('IM_RST_InstallKey'), 'status' => $keyStatus);
 
 		return $states;
 	}
@@ -173,10 +179,11 @@ class ImRstInstaller
 
 		$groupId = $this->ensureGroup((string) $manifest['names']['group']);
 		$userId = $this->ensureUser((string) $manifest['names']['user'], $actor);
-		if ($groupId <= 0 || $userId <= 0) {
+		if ($groupId <= 0) {
 			return false;
 		}
-		if (!$this->isMember($userId, $groupId)) {
+		// The rights go to the group even when the user could not be created, so that a second run only has the user left
+		if ($userId > 0 && !$this->isMember($userId, $groupId)) {
 			$member = new User($this->db);
 			if ($member->fetch($userId) <= 0 || $member->SetInGroup($groupId, $conf->entity, 1) < 0) {
 				$this->errors[] = 'IM_RST_InstallMembershipFailed';
@@ -191,7 +198,7 @@ class ImRstInstaller
 				$this->errors[] = $right['key'];
 			}
 		}
-		dol_syslog('ImRstInstaller::install group='.$groupId.' user='.$userId.' readOnly='.($readOnly ? 1 : 0), LOG_INFO);
+		dol_syslog('ImRstInstaller::install group='.$groupId.' user='.$userId.' readOnly='.($readOnly ? 1 : 0).' errors='.implode(',', $this->errors), empty($this->errors) ? LOG_INFO : LOG_WARNING);
 
 		return empty($this->errors);
 	}
@@ -203,19 +210,32 @@ class ImRstInstaller
 	 */
 	public function generateKey()
 	{
+		global $conf;
+
 		$userId = getDolGlobalInt(self::CONST_USER);
 		if ($userId <= 0) {
 			return null;
 		}
 		$key = getRandomPassword(true);
+		$encrypted = $this->db->escape(dolEncrypt($key, '', '', 'dolibarr'));
+		$this->db->begin();
 		// Written alone, as User::update() does (encrypted), so that nothing else of the user is saved again
-		$sql = 'UPDATE '.$this->db->prefix()."user SET api_key = '".$this->db->escape(dolEncrypt($key, '', '', 'dolibarr'))."' WHERE rowid = ".((int) $userId);
-		if (!$this->db->query($sql)) {
+		$ok = (bool) $this->db->query('UPDATE '.$this->db->prefix()."user SET api_key = '".$encrypted."' WHERE rowid = ".((int) $userId));
+		if ($ok && getDolGlobalString('API_IN_TOKEN_TABLE')) {
+			// With this option, Dolibarr reads the API keys in llx_oauth_token only (api_access.class.php, 23 and 24):
+			// the keys of the user in this entity are replaced, so that the previous one stops working there too
+			$where = ' WHERE fk_user = '.((int) $userId)." AND service = 'dolibarr_rest_api' AND entity = ".((int) $conf->entity);
+			$ok = $this->db->query('DELETE FROM '.$this->db->prefix().'oauth_token'.$where)
+				&& $this->db->query('INSERT INTO '.$this->db->prefix()."oauth_token (service, tokenstring, state, fk_user, entity, datec) VALUES ('dolibarr_rest_api', '".$encrypted."', '0', ".((int) $userId).', '.((int) $conf->entity).", '".$this->db->idate(dol_now())."')");
+		}
+		if (!$ok) {
 			dol_syslog('ImRstInstaller::generateKey '.$this->db->lasterror(), LOG_ERR);
+			$this->db->rollback();
 
 			return null;
 		}
-		dol_syslog('ImRstInstaller::generateKey user='.$userId, LOG_INFO);
+		$this->db->commit();
+		dol_syslog('ImRstInstaller::generateKey user='.$userId.(getDolGlobalString('API_IN_TOKEN_TABLE') ? ' (token table)' : ''), LOG_INFO);
 
 		return $key;
 	}
@@ -317,6 +337,7 @@ class ImRstInstaller
 		$id = (int) $group->create(1);
 		if ($id <= 0) {
 			$this->errors[] = 'IM_RST_GroupNotCreated';
+			$this->addCause($group, 'ImRstInstaller::ensureGroup');
 
 			return -1;
 		}
@@ -354,13 +375,34 @@ class ImRstInstaller
 		$id = (int) $apiUser->create($actor, 1);
 		if ($id <= 0) {
 			$this->errors[] = 'IM_RST_UserNotCreated';
+			$this->addCause($apiUser, 'ImRstInstaller::ensureUser');
 
 			return -1;
 		}
-		$apiUser->setPassword($actor, getRandomPassword(true), 0, 1, 1);
+		$password = $apiUser->setPassword($actor, getRandomPassword(true), 0, 1, 1);
+		if (is_int($password) && $password < 0) {
+			// Not blocking: the API user signs in with its key only
+			dol_syslog('ImRstInstaller::ensureUser password not set: '.$apiUser->error, LOG_WARNING);
+		}
 		dolibarr_set_const($this->db, self::CONST_USER, (string) $id, 'chaine', 0, '', $conf->entity);
 
 		return $id;
+	}
+
+	/**
+	 * Adds the cause given by Dolibarr for a failed creation to the errors, and writes it to the log.
+	 *
+	 * @param  CommonObject $object Object whose creation failed
+	 * @param  string       $where  Caller, for the log
+	 * @return void
+	 */
+	private function addCause($object, $where)
+	{
+		$causes = array_values(array_filter(array_unique(array_merge(array((string) $object->error), (array) $object->errors))));
+		foreach ($causes as $cause) {
+			$this->errors[] = $cause;
+		}
+		dol_syslog($where.' '.(empty($causes) ? 'no cause given by Dolibarr' : implode(' | ', $causes)).' '.$this->db->lasterror(), LOG_ERR);
 	}
 
 	/**
@@ -446,13 +488,20 @@ class ImRstInstaller
 	}
 
 	/**
-	 * Whether the user has an API key.
+	 * Whether the user has an API key where Dolibarr reads it: on the user, or in llx_oauth_token for this entity
+	 * when API_IN_TOKEN_TABLE is on.
 	 *
 	 * @param  int $userId Id of the user
 	 * @return bool
 	 */
 	private function hasApiKey($userId)
 	{
+		global $conf;
+
+		if (getDolGlobalString('API_IN_TOKEN_TABLE')) {
+			return $this->firstId('SELECT rowid AS id FROM '.$this->db->prefix().'oauth_token WHERE fk_user = '.((int) $userId)." AND service = 'dolibarr_rest_api' AND entity = ".((int) $conf->entity)." AND tokenstring IS NOT NULL AND tokenstring <> ''") > 0;
+		}
+
 		return $this->firstId('SELECT rowid AS id FROM '.$this->db->prefix().'user WHERE rowid = '.((int) $userId)." AND api_key IS NOT NULL AND api_key <> ''") > 0;
 	}
 

@@ -1,0 +1,56 @@
+# Static analysis of iRest for Dolibarr (irest-dolibarr:REF-0001, J-015, Q10), step "phpstan" of the gate.
+# The sources of Dolibarr are scanned, never analysed: those of DoliDev, next to this repository, so that the module is
+# checked against the Dolibarr it is tried on. To read another Dolibarr, copy this file to phpstan.neon (not versioned,
+# read first by PHPStan) and change the paths.
+parameters:
+	level: 6
+	phpVersion: 80100
+	paths:
+		- admin
+		- class
+		- core
+		- lib
+		- scripts
+		- affair.php
+		- hoursbanks.php
+		- overview.php
+	bootstrapFiles:
+		- dev/phpstan/bootstrap.php
+	scanFiles:
+		- ../DoliDev/htdocs/main.inc.php
+	scanDirectories:
+		- ../DoliDev/htdocs/core/class
+		- ../DoliDev/htdocs/core/db
+		- ../DoliDev/htdocs/core/lib
+		- ../DoliDev/htdocs/core/modules
+		- ../DoliDev/htdocs/api/class
+		- ../DoliDev/htdocs/includes/restler/framework/Luracast/Restler
+		- ../DoliDev/htdocs/user/class
+		- ../DoliDev/htdocs/societe/class
+		- ../DoliDev/htdocs/contrat/class
+		- ../DoliDev/htdocs/categories/class
+		- ../DoliDev/htdocs/comm/propal/class
+		- ../DoliDev/htdocs/commande/class
+		- ../DoliDev/htdocs/compta/facture/class
+		- ../DoliDev/htdocs/product/class
+		- ../DoliDev/htdocs/projet/class
+		# dolEncrypt() and dolDecrypt() moved there in Dolibarr 24 (core/lib/security.lib.php in 23)
+		- ../DoliDev/htdocs/blockedlog/lib
+	tmpDir: .phpstan-cache
+	ignoreErrors:
+		# Loader of main.inc.php of every Dolibarr page, as the module builder writes it
+		-
+			identifier: booleanNot.alwaysTrue
+			paths:
+				- admin/*.php
+				- affair.php
+				- hoursbanks.php
+				- overview.php
+		# Polyfill of Dolibarr (core/lib/json.lib.php) declared with one parameter; PHP's own is used (also ignored by
+		# the phpstan.neon.dist of Dolibarr)
+		- '#Function json_encode invoked with 2 parameters, 1 required#'
+		# The types of DolibarrModules::$tabs and $menu are stricter than insert_tabs() and insert_menus(): "entity" of a
+		# tab defaults to the current entity, and the type of $menu omits the left menus (fk_menu)
+		-
+			identifier: assign.propertyType
+			path: core/modules/modIrest.class.php

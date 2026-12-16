@@ -49,7 +49,7 @@ class ImRstDocument
 	/**
 	 * Whether a key has the form of a key of a document.
 	 *
-	 * @param  string $key Key
+	 * @param  mixed $key Key; anything but a string is refused (it may come from the API)
 	 * @return bool
 	 */
 	public static function isValidKey($key)
@@ -93,7 +93,7 @@ class ImRstDocument
 	 *
 	 * @param  DoliDB $db      Database handler
 	 * @param  string $key     Key of the document
-	 * @param  string $content JSON text
+	 * @param  mixed  $content JSON text; anything else is refused (it may come from the API)
 	 * @return int             1 if written, -1 on error, -2 if the key or the content is not valid
 	 */
 	public static function save($db, $key, $content)

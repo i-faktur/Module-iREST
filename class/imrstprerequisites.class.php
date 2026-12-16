@@ -93,10 +93,10 @@ class ImRstPrerequisites
 	/**
 	 * Creates the missing prerequisites among those chosen, with the choices of the administrator.
 	 *
-	 * @param  User                              $user    User signed in
-	 * @param  Translate                         $langs   Translations
-	 * @param  array<int,string>                 $codes   Codes of the prerequisites to create
-	 * @param  array<string,array<string,string>> $choices Choices of the administrator, by code
+	 * @param  User                                  $user    User signed in
+	 * @param  Translate                             $langs   Translations
+	 * @param  array<int,string>                     $codes   Codes of the prerequisites to create
+	 * @param  array<string,array<array-key,string>> $choices Choices of the administrator, by code (from the form)
 	 * @return array{created:array<int,string>,errors:array<int,string>}|null Labels created and errors; null on failure of i-REST
 	 */
 	public function create($user, $langs, $codes, $choices)
@@ -249,7 +249,7 @@ class ImRstPrerequisites
 	 *
 	 * @param  User                 $user    User signed in
 	 * @param  array<string,mixed>  $spec    label, type (customer or supplier)
-	 * @param  array<string,string> $choices "type": customer or supplier
+	 * @param  array<array-key,string> $choices "type": customer or supplier
 	 * @return int                           > 0 if created, <= 0 on error
 	 */
 	private function createCategory($user, $spec, $choices)

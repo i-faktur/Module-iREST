@@ -35,6 +35,11 @@ approval.
       `ChangeLog.md` section keeping these entries. Done on 2026-12-16:
       version 1.3.0 released, tag `v1.3.0` ("Publie la version 1.3.0",
       irest-dolibarr:REF-0001, J-014)
+- [ ] [P1] (decision-maker) Release 1.3.1 (irest-dolibarr:REF-0001, J-015):
+      code done on 2026-12-16 (Q4, Q5, Q9, Q10, Q12, part of E8, with the
+      surcharge prerequisites of `95d03c1`); left: version number and date
+      of the `ChangeLog.md`, tag and push; then tell the session of i-REST, which recommends the
+      companion version. Trials: test register R-034 to R-041
 - [ ] [P2] Cause of the first opening of "Preparation" in push mode that
       wrote no report to i-REST (2026-11-22, not found: the Dolibarr log
       was not readable from the container); the page now reports a report
@@ -42,7 +47,9 @@ approval.
 - [ ] [P2] (decision-maker) Affairs of quoted services in push mode: the
       tab "Affair" works in read mode only (decision of 2026-12-16);
       showing them in push mode needs i-REST to write a document per
-      affair, and the decisions on the overruns a way back to i-REST
+      affair, and the decisions on the overruns a way back to i-REST.
+      Decided on 2026-12-16: wait for a need, no customer in push mode
+      uses the quoted services yet (J-015)
 - [ ] [P2] (decision-maker) Multicompany compliance (local:STD-0004, R6),
       review of 2026-12-16 in `.claude/notes/2026-12-16-bilan-multisociete.md`:
       mostly compliant, the `IM_RST_*` settings are per entity. E1 (option
@@ -72,13 +79,20 @@ the test register irest-dolibarr:REF-0002.
       Dolibarr state (API version check and answers of `ImRstClient`,
       states of `ImRstPrerequisites`, rights expected by `ImRstInstaller`
       from `install/manifest.json`), with a step `tests_unitaires` in
-      `verifier.json`
+      `verifier.json`. Kept as a debt on 2026-12-16, PHPStan coming first
+      (J-015)
 - [ ] [P2] [DETTE] (decision-maker) E4: an automated end-to-end run (smoke)
-      against DoliDev, with a step `e2e` in `verifier.json`
+      against DoliDev, with a step `e2e` in `verifier.json`. Kept as a debt
+      on 2026-12-16: the test plan (irest-dolibarr:GUIDE-0001), run by the
+      agent on request, stands for it (J-015)
 - [ ] [P2] [DETTE] (decision-maker) E8: anti-drift test of operability:
       every state shown to a user also reachable by the console
       `scripts/irest_install.php` (JSON output) or the Dolibarr log,
-      checked by a test
+      checked by a test. Decided on 2026-12-16: in 1.3.1, the mode and the
+      date of the last data written by i-REST in the JSON output, and the
+      errors of i-REST shown on screen written to the Dolibarr log; the
+      test waits for E3 (J-015). That part done on 2026-12-16 (register
+      R-041); the line stays open for the test
 
 ## Questions of the retrospective
 
@@ -86,19 +100,26 @@ Open questions of irest-dolibarr:REPORT-0001 (2026-12-16), each with the
 default the decision-maker kept ("Oui, tous"); detail in the draft named.
 Q6 is the P2 line on the report not sent, in "Current development" above.
 
-- [ ] [P2] (decision-maker) Q4: fix in the next version the four findings
+- [x] [P2] (decision-maker) Q4: fix in the next version the four findings
       of the installation of 1.2.0 on gescom (2026-11-25): cause given by
       Dolibarr lost when the user is not created; rights not given to the
       group in that case; key shown as missing before its wanted manual
       generation (neutral state "To generate"); `generateKey()` without
       effect when `API_IN_TOKEN_TABLE` is on (irest-dolibarr:SPEC-0004);
-      default: yes
-- [ ] [P2] (decision-maker) Q5: check `install/manifest.json` in the
+      default: yes. Decided on 2026-12-16: fixed now, in 1.3.1, with their
+      elements in the test register (irest-dolibarr:REF-0001, J-015). Done
+      on 2026-12-16 for 1.3.1 (`ImRstInstaller`; register R-035 to R-038)
+- [x] [P2] (decision-maker) Q5: check `install/manifest.json` in the
       release build (`.github/scripts/build-release.sh`), planned from
-      1.2.0 (irest-dolibarr:SPEC-0004); default: with the next release
-- [ ] [P2] (decision-maker) Q9: accept the list of API versions decided by
+      1.2.0 (irest-dolibarr:SPEC-0004); default: with the next release.
+      Decided on 2026-12-16: check of the form only (valid JSON, `schema`,
+      `application`, names, rights), in 1.3.1 (J-015). Done on 2026-12-16:
+      `.github/scripts/check-manifest.php`, called by `build-release.sh`
+- [x] [P2] (decision-maker) Q9: accept the list of API versions decided by
       irest:ADR-0007, D7 instead of the strict equality in `ImRstClient`
-      (irest-dolibarr:SPEC-0002); default: with the next version
+      (irest-dolibarr:SPEC-0002); default: with the next version.
+      Decided on 2026-12-16: in 1.3.1 (J-015). Done on 2026-12-16
+      (`SUPPORTED_API_VERSIONS`; register R-039)
 - [x] [P3] (decision-maker) Q7: say in `README.md` that the module "API
       REST" is required in both modes since 1.2.0
       (irest-dolibarr:ADR-0001); default: with the next release. Done with
@@ -109,14 +130,21 @@ Q6 is the P2 line on the report not sent, in "Current development" above.
       Closed on 2026-12-16 without change: DoliDev runs Dolibarr 24.0.4,
       where the trials of 1.3.0 were made; "23 or 24" is kept (decision of
       the decision-maker, "Garder « 23 or 24 »")
-- [ ] [P3] (decision-maker) Q12: show an error when the mode could not be
+- [x] [P3] (decision-maker) Q12: show an error when the mode could not be
       saved (`admin/setup.php`) (irest-dolibarr:SPEC-0002); default: yes,
-      minor fix
-- [ ] [P3] (decision-maker) Q10: unit tests or static analysis (PHPStan
+      minor fix. Decided on 2026-12-16: in 1.3.1, also taking into account
+      a failed write of the constant (J-015). Done on 2026-12-16 (register
+      R-040)
+- [x] [P3] (decision-maker) Q10: unit tests or static analysis (PHPStan
       with the DoliDev sources) (irest-dolibarr:ADR-0001); default: not for
-      now
+      now. Decided on 2026-12-16: PHPStan with the DoliDev sources, as a
+      step of the gate, in 1.3.1; unit tests stay the debt E3 (J-015). Done
+      on 2026-12-16: `phpstan.neon.dist`, level 6, step `phpstan` of
+      `verifier.json`, run by the PHPStan of i-REST (no download); findings fixed (`_load_tables()` failure not seen at
+      the activation, types of the choices and of the API answers, badge)
 - [ ] [P3] (decision-maker) Q11: home widget "Banks of hours running out"
-      (irest-dolibarr:SPEC-0001); default: later
+      (irest-dolibarr:SPEC-0001); default: later. Confirmed on 2026-12-16:
+      later (J-015)
 
 ## Hub connection
 

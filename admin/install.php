@@ -135,6 +135,7 @@ if ($states === null) {
 		'missing' => array('status8', 'IM_RST_Missing'),
 		'foreign' => array('status1', 'IM_RST_StateForeign'),
 		'unavailable' => array('status1', 'IM_RST_StateUnavailable'),
+		'togenerate' => array('status0', 'IM_RST_StateToGenerate'),
 	);
 	foreach ($states as $state) {
 		$badge = $badges[$state['status']];

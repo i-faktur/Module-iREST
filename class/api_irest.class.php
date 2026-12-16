@@ -52,7 +52,7 @@ class Irest extends DolibarrApi
 	 * The document "companion" gives the name and version of the module.
 	 *
 	 * @param  string $key Key of the document (letters, digits and "-")
-	 * @return array       key, content (JSON text) and date of the last write (GMT timestamp)
+	 * @return array<string,mixed> key, content (JSON text) and date of the last write (GMT timestamp)
 	 *
 	 * @url GET documents/{key}
 	 *
@@ -83,7 +83,7 @@ class Irest extends DolibarrApi
 	 *
 	 * @param  string $key     Key of the document (letters, digits and "-")
 	 * @param  string $content JSON text {@from body}
-	 * @return array           key of the document written
+	 * @return array<string,string> key of the document written
 	 *
 	 * @url PUT documents/{key}
 	 *
@@ -111,7 +111,7 @@ class Irest extends DolibarrApi
 	 * Delete a document of iRest for Dolibarr
 	 *
 	 * @param  string $key Key of the document
-	 * @return array       key of the document deleted
+	 * @return array<string,string> key of the document deleted
 	 *
 	 * @url DELETE documents/{key}
 	 *

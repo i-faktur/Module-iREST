@@ -72,10 +72,10 @@ function im_rst_format_balance($bank, $langs)
 {
 	$level = isset($bank['level']) ? (string) $bank['level'] : 'ok';
 	if ($level == 'used_up') {
-		return dolGetBadge(im_rst_format_hours($bank['balance']), '', 'danger', '', '', array('attr' => array('title' => $langs->trans('IM_RST_LevelUsedUp'))));
+		return dolGetBadge(im_rst_format_hours($bank['balance']), '', 'danger', '', '', array('attr' => array('class' => '', 'title' => $langs->trans('IM_RST_LevelUsedUp'))));
 	}
 	if ($level == 'low') {
-		return dolGetBadge(im_rst_format_hours($bank['balance']), '', 'warning', '', '', array('attr' => array('title' => $langs->trans('IM_RST_LevelLow'))));
+		return dolGetBadge(im_rst_format_hours($bank['balance']), '', 'warning', '', '', array('attr' => array('class' => '', 'title' => $langs->trans('IM_RST_LevelLow'))));
 	}
 
 	return '<strong>'.im_rst_format_hours($bank['balance']).'</strong>';

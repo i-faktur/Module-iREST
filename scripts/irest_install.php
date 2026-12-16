@@ -21,8 +21,9 @@
  * \ingroup irest
  * \brief   Installation of i-REST in Dolibarr from the command line, for the packages. To run as the user of the site.
  *
- * Exit codes: 0 everything is in place, 1 something is missing, 2 waiting for i-REST (no address given), 3 i-REST
- * cannot be reached.
+ * Exit codes: 0 everything is in place (the key may still be to generate), 1 something is missing, 2 waiting for
+ * i-REST (no address given), 3 i-REST cannot be reached. The output also gives the mode of the entity and the date of
+ * the last data written by i-REST.
  *
  * Everything is done in one entity (local:STD-0004, R6): the entity 1, or the one given by --entity=N with the module
  * Multicompany. Each entity has its own setup, group and API user, so its own connection in i-REST.
@@ -126,11 +127,19 @@ foreach ((array) $installer->states($langs) as $state) {
 		$exit = 1;
 	}
 }
+// Shown on the setup pages, also given here so that the state of the entity is read without a browser
+// (socle:STD-0004, E8): mode, and date of the last data written by i-REST (mode "push"), null if none
+$client = new ImRstClient();
+$output['mode'] = $client->mode();
+$lastWrite = ImRstDocument::lastWrite($db);
+$output['last_push'] = $lastWrite !== null ? dol_print_date($lastWrite, '%Y-%m-%dT%H:%M:%SZ', 'gmt') : null;
 
 if ($format === 'json') {
 	echo json_encode($output, JSON_UNESCAPED_SLASHES)."\n";
 } else {
 	echo str_pad('entity', 40).$output['entity']."\n";
+	echo str_pad('mode', 40).$output['mode']."\n";
+	echo str_pad('last_push', 40).($output['last_push'] ?? '-')."\n";
 	foreach ($output['states'] as $code => $status) {
 		echo str_pad($code, 40).$status."\n";
 	}

@@ -44,6 +44,7 @@ download), and refuses an older one (calls answered `426` in mode read, nothing 
 | 1.1.0 | 1.0.0 or later | read, push |
 | 1.2.0 | 1.0.0 or later | read, push, setup at the installation (manifest exported by i-REST) |
 | 1.3.0 | with the routes `/api/v1/quote-projects` | as 1.2.0; tab "Affair" of the quoted services in read only; option `--entity` of the install script |
+| 1.3.1 | as 1.3.0 (API version 1) | as 1.3.0; prerequisites of the surcharges; key generated also with `API_IN_TOKEN_TABLE` |
 
 Version 1.0.0 was never released. i-REST 1.0.0-rc.1 and 1.0.0-rc.2 have no API for the companion applications.
 
@@ -57,7 +58,9 @@ Version 1.0.0 was never released. i-REST 1.0.0-rc.1 and 1.0.0-rc.2 have no API f
    module API REST, the group *i-REST API* with its rights and the API user `irest`; tab *Installation*: check their
    state and generate the API key, shown once, to copy into the i-REST connection. From the command line, as the user
    of the site: `php htdocs/custom/irest/scripts/irest_install.php --generate-token --format=json` (option
-   `--entity=N` for another entity than the first one, with the module Multicompany).
+   `--entity=N` for another entity than the first one, with the module Multicompany). Its output also gives the mode
+   of the entity and the date of the last data written by i-REST (`mode`, `last_push`). With the Dolibarr option
+   `API_IN_TOKEN_TABLE`, the key is written where Dolibarr then reads it (table `llx_oauth_token`).
 3. Mode read: in i-REST, screen of the Dolibarr connection, *Companion application*: issue a key; then setup of the
    module: address of i-REST, key, then *Test the connection to i-REST*.
    Mode push: in i-REST, same screen, choose the mode push; give the API user of i-REST the right *Write the data
@@ -73,6 +76,13 @@ With the module Multicompany, everything is set per entity: address of i-REST, k
 `IM_RST_API_URL`, `IM_RST_API_KEY`, `IM_RST_MODE`, `IM_RST_TIMEOUT`), group *i-REST API* and API user, documents
 written by i-REST. Each entity is thus its own connection in i-REST: install and configure the module in each entity
 that uses i-REST. In mode push, i-REST writes into the entity of its API user (header `DOLAPIENTITY` recommended).
+
+## Development
+
+The module has no Composer dependency. The gate (`verifier.json`) runs the PHPStan installed in the repository of
+i-REST, next to this one: `php ../i-REST/vendor/bin/phpstan analyse` analyses the module against the sources of the
+Dolibarr in `../DoliDev` (`phpstan.neon.dist`; copy it to `phpstan.neon` to read another Dolibarr). None of these files
+is in the release archive.
 
 ## License
 
