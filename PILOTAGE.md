@@ -48,7 +48,7 @@ group, user, rights).
 | Working clone on im-dev | `/volume1/web/Module-iREST` (local development) |
 | Test instance | DoliDev (`dolidev.i-motion.syno`, Dolibarr 23.0.1), link `/volume1/web/DoliDev/htdocs/custom/irest -> /volume1/web/Module-iREST` (absolute, not in git); connection 1 of the development i-REST |
 | i-REST side | `i-faktur/i-REST` (`/volume1/web/i-REST`), space `irest` of the hub |
-| Other companion | `i-faktur/glpi-plugin-irest` (`/volume1/web/glpi-plugin-irest`), not connected to the hub yet |
+| Other companion | `i-faktur/glpi-plugin-irest` (`/volume1/web/glpi-plugin-irest`), space `irest-glpi` of the hub (connected on 2026-12-16) |
 | Agent notes (not versioned) | `.claude/notes/`: user documentation changes. The former context is archived as `#Archives/Module-iREST-contexte.2026-12-16.md` |
 | Codex hub | `../codex-fondations` (`/volume1/web/codex-fondations` on im-dev) |
 
@@ -77,9 +77,22 @@ Environments running the module:
 
 ## 4. The gate
 
-Not set up yet: it comes at the PORTES state of the connection
-(socle:FLOW-0007), after the retrospective. Until then, check PHP syntax
-with `php84 -l <file>`, as the release workflow does.
+`verifier.json`, at the root of this repository, is run by the hub:
+
+    python ../codex-fondations/outils/verifier.py --racine .
+
+Two required steps (socle:STD-0004, E1, E2 and E5):
+
+- `codex_lint`, the lint of the whole hub corpus: it fails closed without
+  the hub, and an error in any space of the hub turns it red;
+- `php_syntax`, `php -l` on every PHP file, tracked or new, with the `php`
+  of the PATH (`.github/scripts/lint-php.sh`); the release workflow runs
+  the same check under PHP 8.1, 8.2, 8.3 and 8.4.
+
+No unit tests, automated end-to-end run nor anti-drift test of
+operability yet (E3, E4, E8): debts in `TODO.md` (irest-dolibarr:REF-0001,
+J-013). Until then, trials go through the test register
+irest-dolibarr:REF-0002.
 
 ## 5. Opening a session
 
@@ -207,5 +220,6 @@ Rule: socle:STD-0005 — Task tracking.
   (irest:REF-0001, J-003).
 - Entry report: hub `TODO.md`, section "Raccordement de Module-iREST"
   (closed).
-- Next: retrospective (socle:FLOW-0008), then gate and closing
-  (socle:FLOW-0007); see `TODO.md`.
+- Retrospective (socle:FLOW-0008) closed on 2026-12-16
+  (irest-dolibarr:REPORT-0001); gate set up on 2026-12-16 (section 4,
+  irest-dolibarr:REF-0001, J-013).

@@ -1,0 +1,20 @@
+{
+  "etapes": [
+    {
+      "nom": "codex_lint",
+      "commande": [
+        "python",
+        "{hub}/outils/codex_lint.py"
+      ],
+      "obligatoire": true
+    },
+    {
+      "nom": "php_syntax",
+      "commande": [
+        "sh",
+        ".github/scripts/lint-php.sh"
+      ],
+      "obligatoire": true
+    }
+  ]
+}

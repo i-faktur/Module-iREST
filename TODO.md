@@ -18,7 +18,6 @@ Guide: `PILOTAGE.md`. Light decisions: `irest-dolibarr:REF-0001` (hub).
 
 No open P0.
 
-- P1 — Gate of the project (socle:FLOW-0007, PORTES)
 - P1 — Release the three commits made since 1.2.0
 
 ## Current development
@@ -60,6 +59,25 @@ approval.
 - [ ] [P3] Report the entries of `.claude/notes/documentation-utilisateur.md`
       into the user documentation, on the decision-maker's request
       (local:STD-0002, G9)
+
+## Gate debts
+
+Requirements of socle:STD-0004 that apply to a module in service and that
+the gate does not run yet; raised as debts by the decision-maker on
+2026-12-16 (irest-dolibarr:REF-0001, J-013). Until then, trials go through
+the test register irest-dolibarr:REF-0002.
+
+- [ ] [P2] [DETTE] (decision-maker) E3: unit tests of the classes without
+      Dolibarr state (API version check and answers of `ImRstClient`,
+      states of `ImRstPrerequisites`, rights expected by `ImRstInstaller`
+      from `install/manifest.json`), with a step `tests_unitaires` in
+      `verifier.json`
+- [ ] [P2] [DETTE] (decision-maker) E4: an automated end-to-end run (smoke)
+      against DoliDev, with a step `e2e` in `verifier.json`
+- [ ] [P2] [DETTE] (decision-maker) E8: anti-drift test of operability:
+      every state shown to a user also reachable by the console
+      `scripts/irest_install.php` (JSON output) or the Dolibarr log,
+      checked by a test
 
 ## Questions of the retrospective
 
@@ -123,12 +141,16 @@ Space `irest-dolibarr`, root `projets/irest-dolibarr`, corpus in the hub
       "Technical environment" (socle:FLOW-0007, CORPUS). Done on
       2026-12-16: irest-dolibarr:FOUND-0001 and ADR-0001 in 1.0.0
       (irest-dolibarr:REF-0001, J-012)
-- [ ] [P1] Gate of the project (socle:FLOW-0007, PORTES): `verifier.json`
-      reaching the hub lint, both false-green tests, then green
+- [x] [P1] Gate of the project (socle:FLOW-0007, PORTES): `verifier.json`
+      reaching the hub lint, both false-green tests, then green. Done on
+      2026-12-16: `codex_lint` and `php_syntax`, tried on a true green and
+      three false greens; E3, E4 and E8 raised as debts above; connection
+      closed, stage VIVANT (irest-dolibarr:REF-0001, J-013)
 - [x] [P2] (decision-maker) Commit `PILOTAGE.md` and `TODO.md` in this
       repository, and the hub side of the declaration — approved on
       2026-12-16 ("Commit et push"), committed with this file; hub side:
       commit 793ee0b
-- [ ] [P3] (decision-maker) Connect the other companion,
+- [x] [P3] (decision-maker) Connect the other companion,
       `glpi-plugin-irest`, in its own space (`irest-glpi` suggested,
-      irest-dolibarr:REF-0001, J-001)
+      irest-dolibarr:REF-0001, J-001). Done on 2026-12-16 by another
+      session: space `irest-glpi` (irest-glpi:REF-0001, J-001)
