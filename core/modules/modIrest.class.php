@@ -49,7 +49,7 @@ class modIrest extends DolibarrModules
 		$this->descriptionlong = 'IM_RST_ModuleDescription';
 		$this->editor_name = 'I-Motion SARL';
 		$this->editor_url = 'https://www.i-motion.fr';
-		$this->version = '1.2.0';
+		$this->version = '1.3.0';
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
 		$this->picto = 'fa-hourglass-half';
 
@@ -92,6 +92,10 @@ class modIrest extends DolibarrModules
 		$this->tabs = array(
 			array('data' => 'thirdparty:+irest:IM_RST_HoursBanks:irest@irest:$user->hasRight("irest", "hoursbank", "read"):/irest/hoursbanks.php?socid=__ID__'),
 			array('data' => 'contract:+irest:IM_RST_HoursBanks:irest@irest:$user->hasRight("irest", "hoursbank", "read"):/irest/hoursbanks.php?id=__ID__'),
+			// Tab "Affair" of the quoted services (irest:SPEC-0013), seen by whoever reads the document
+			array('data' => 'propal:+irest_affair:IM_RST_Affair:irest@irest:$user->hasRight("propal", "lire"):/irest/affair.php?element=propal&id=__ID__'),
+			array('data' => 'order:+irest_affair:IM_RST_Affair:irest@irest:$user->hasRight("commande", "lire"):/irest/affair.php?element=commande&id=__ID__'),
+			array('data' => 'invoice:+irest_affair:IM_RST_Affair:irest@irest:$user->hasRight("facture", "lire"):/irest/affair.php?element=facture&id=__ID__'),
 		);
 
 		$this->dictionaries = array();
@@ -115,6 +119,11 @@ class modIrest extends DolibarrModules
 		$this->rights[$r][1] = 'IM_RST_RightWriteDocuments';
 		$this->rights[$r][4] = 'document';
 		$this->rights[$r][5] = 'write';
+		$r++;
+		$this->rights[$r][0] = $this->numero.sprintf('%02d', 4);
+		$this->rights[$r][1] = 'IM_RST_RightDecideOverruns';
+		$this->rights[$r][4] = 'affair';
+		$this->rights[$r][5] = 'decide';
 		$r++;
 
 		// Entry "Banks of hours" of the menu of the third parties: banks of hours of all the customers

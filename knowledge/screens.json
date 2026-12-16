@@ -5,7 +5,10 @@
 	"component": "irest",
 	"completes": [
 		"dolibarr/societe",
-		"dolibarr/contract"
+		"dolibarr/contract",
+		"dolibarr/propal",
+		"dolibarr/order",
+		"dolibarr/invoice"
 	],
 	"screens": []
 }

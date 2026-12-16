@@ -32,11 +32,17 @@ approval.
       (`f56f526` rights of the quoted services, `b01e27e` rights of the
       proposals under `propale`, `fb1e077` registration with i-Context):
       version number (1.2.1 or 1.3.0), date of the `ChangeLog.md`, tag and
-      push
+      push. 2026-12-16: the tab "Affair" of the quoted services (lot 5e1 of
+      irest:SPEC-0013) sets the version to 1.3.0, its
+      `ChangeLog.md` section keeping these entries
 - [ ] [P2] Cause of the first opening of "Preparation" in push mode that
       wrote no report to i-REST (2026-11-22, not found: the Dolibarr log
       was not readable from the container); the page now reports a report
       not sent
+- [ ] [P2] (decision-maker) Affairs of quoted services in push mode: the
+      tab "Affair" works in read mode only (decision of 2026-12-16);
+      showing them in push mode needs i-REST to write a document per
+      affair, and the decisions on the overruns a way back to i-REST
 - [ ] [P2] Check the module against the Dolibarr 24 sources before a
       delivery (`need_dolibarr_version` 23, targets 23 and 24)
 - [ ] [P2] (decision-maker) Submodule of `Dolibarr-i-faktur` (SellYourSaas

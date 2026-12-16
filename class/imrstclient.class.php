@@ -30,9 +30,11 @@ dol_include_once('/irest/class/imrstdocument.class.php');
  * Data of i-REST for the pages of the module, in the mode of the setup (constant IM_RST_MODE). Mode "read" (by
  * default): calls to the API of i-REST, server to server, with the key of the setup. Mode "push": the same answers,
  * read in the documents i-REST wrote in this Dolibarr (ImRstDocument), and the report of the prerequisites written
- * there for i-REST: Dolibarr never calls i-REST. Failures are kept as a short code in $error (not_configured,
- * not_pushed, report_not_written, unauthorized, unsupported_version, not_linked, unavailable, invalid_response); their
- * detail goes to the Dolibarr log, never the key.
+ * there for i-REST: Dolibarr never calls i-REST. The affairs of the quoted services are read and decided in mode
+ * "read" only. Failures are kept as a short code in $error (not_configured, not_pushed, report_not_written,
+ * unauthorized, unsupported_version, not_linked, unavailable, invalid_response, read_mode_only, and the codes of the
+ * routes of the quoted services: no_workflow, no_affair, affair_billed, invalid_hours, invalid_line,
+ * glpi_unavailable); their detail goes to the Dolibarr log, never the key.
  */
 class ImRstClient
 {
@@ -40,13 +42,16 @@ class ImRstClient
 	const API_VERSION = 1;
 
 	/** Version of the module, sent to i-REST. */
-	const MODULE_VERSION = '1.2.0';
+	const MODULE_VERSION = '1.3.0';
 
 	/** Mode "read": the module calls the API of i-REST. */
 	const MODE_READ = 'read';
 
 	/** Mode "push": i-REST writes its data in this Dolibarr, the module never calls i-REST. */
 	const MODE_PUSH = 'push';
+
+	/** Error codes of the routes of the quoted services kept as they are in $error. */
+	const AFFAIR_ERRORS = array('no_workflow', 'no_affair', 'affair_billed', 'invalid_hours', 'invalid_line', 'glpi_unavailable');
 
 	/** Time-out of a call by default, in seconds. */
 	const DEFAULT_TIMEOUT = 10;
@@ -226,6 +231,47 @@ class ImRstClient
 	}
 
 	/**
+	 * GLPI projects of a third party, through its link to a GLPI entity in i-REST (mode "read" only).
+	 *
+	 * @param  int $thirdPartyId Id of the third party
+	 * @return array<int,array{id:string,name:string}>|null List, null on failure (see $error)
+	 */
+	public function glpiProjects($thirdPartyId)
+	{
+		$answer = $this->call('GET', 'quote-projects/projects', array('thirdparty' => (string) ((int) $thirdPartyId)));
+		if ($answer === null) {
+			return null;
+		}
+
+		return is_array($answer['projects'] ?? null) ? array_values($answer['projects']) : array();
+	}
+
+	/**
+	 * Affair of quoted services of a document, line by line, as i-REST computes it (mode "read" only).
+	 *
+	 * @param  string $type       proposal, order or invoice
+	 * @param  int    $documentId Id of the document
+	 * @return array<string,mixed>|null Answer, null on failure (see $error; no_affair when the document has none)
+	 */
+	public function affair($type, $documentId)
+	{
+		return $this->call('GET', 'quote-projects/affair', array((string) $type => (string) ((int) $documentId)));
+	}
+
+	/**
+	 * Saves the decisions on the overruns of an affair: one entry per line, hours billed again (decimal text, null for
+	 * none) or all of the overrun. Nothing is saved when i-REST refuses a line (mode "read" only).
+	 *
+	 * @param  int                                                   $affairId Id of the affair in i-REST
+	 * @param  array<int,array{line:int,hours:string|null,all:bool}> $lines    Decisions
+	 * @return array<string,mixed>|null Affair after the decisions, null on failure (see $error)
+	 */
+	public function decideOverruns($affairId, $lines)
+	{
+		return $this->call('POST', 'quote-projects/affair/decisions', array(), array('affair' => (int) $affairId, 'lines' => array_values($lines)));
+	}
+
+	/**
 	 * Calls the API and decodes its JSON answer.
 	 *
 	 * @param  string                $method GET or POST
@@ -238,6 +284,12 @@ class ImRstClient
 	{
 		$this->error = '';
 		if ($this->mode === self::MODE_PUSH) {
+			if (strpos($path, 'quote-projects/') === 0) {
+				// i-REST writes no document of the affairs: they need the mode "read"
+				$this->error = 'read_mode_only';
+				return null;
+			}
+
 			return $this->local($method, $path, $query, $body);
 		}
 		if ($this->url === '' || $this->apiKey === '') {
@@ -268,6 +320,11 @@ class ImRstClient
 		}
 		if ($code === 404 && is_array($answer) && ($answer['error'] ?? null) === 'not_linked') {
 			$this->error = 'not_linked';
+			return null;
+		}
+		if ($code !== 200 && is_array($answer) && in_array($answer['error'] ?? null, self::AFFAIR_ERRORS, true)) {
+			dol_syslog(__METHOD__.' '.$method.' '.$path.': HTTP '.$code.' '.$answer['error'], LOG_INFO);
+			$this->error = (string) $answer['error'];
 			return null;
 		}
 		if ($code !== 200 || !is_array($answer)) {
@@ -365,6 +422,13 @@ class ImRstClient
 			'unsupported_version' => 'IM_RST_ErrorUnsupportedVersion',
 			'not_linked' => 'IM_RST_ErrorNotLinked',
 			'unavailable' => 'IM_RST_ErrorUnavailable',
+			'read_mode_only' => 'IM_RST_ErrorReadModeOnly',
+			'no_workflow' => 'IM_RST_ErrorNoQuoteWorkflow',
+			'no_affair' => 'IM_RST_ErrorNoAffair',
+			'affair_billed' => 'IM_RST_ErrorAffairBilled',
+			'invalid_hours' => 'IM_RST_ErrorInvalidHours',
+			'invalid_line' => 'IM_RST_ErrorInvalidHours',
+			'glpi_unavailable' => 'IM_RST_ErrorGlpiUnavailable',
 		);
 
 		return $langs->trans($keys[$this->error] ?? 'IM_RST_ErrorInvalidResponse');

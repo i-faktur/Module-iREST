@@ -2,13 +2,21 @@
 
 All notable changes of iRest for Dolibarr. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [Unreleased] - 1.3.0
 
 ### Added
 - Registration with i-Context, the contextual help companion (local:STD-0003, D15): the module declares the part
   `icontext` and, in `knowledge/screens.json`, that it completes the third parties and the contracts of Dolibarr
   (tab "Banks of hours"). Passive: no check of i-Context. Taken into account after deactivating and reactivating
   the module.
+- Tab "Affair" on the proposals, the orders and the invoices (irest:SPEC-0013, version 1.3.0, mode read only): the
+  affair of quoted services i-REST keeps for the document, line by line (planned, spent within the package, overrun,
+  supplements, overrun billed again), the task "Divers", the totals and the state of the invoice of the affair. With
+  the new right "Decide the overruns", the hours of overrun billed again (a number or "all") are saved in i-REST, until
+  the invoice of the affair is validated. On a proposal or an order without affair, the GLPI projects of the customer,
+  read in i-REST, to attach the document to an existing affair (extra field `irest_glpi_project`). In mode push, the
+  tab says it needs the mode read: i-REST writes no document of the affairs. Needs the routes
+  `/api/v1/quote-projects` of i-REST. Taken into account after deactivating and reactivating the module (tabs, right).
 
 ### Changed
 - The installation manifest (`install/manifest.json`), regenerated from the prerequisite catalog of i-REST, now
