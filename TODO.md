@@ -18,7 +18,7 @@ Guide: `PILOTAGE.md`. Light decisions: `irest-dolibarr:REF-0001` (hub).
 
 No open P0.
 
-- P1 — Retrospective (socle:FLOW-0008), then gate (socle:FLOW-0007, PORTES)
+- P1 — Gate of the project (socle:FLOW-0007, PORTES)
 - P1 — Release the three commits made since 1.2.0
 
 ## Current development
@@ -61,6 +61,40 @@ approval.
       into the user documentation, on the decision-maker's request
       (local:STD-0002, G9)
 
+## Questions of the retrospective
+
+Open questions of irest-dolibarr:REPORT-0001 (2026-12-16), each with the
+default the decision-maker kept ("Oui, tous"); detail in the draft named.
+Q6 is the P2 line on the report not sent, in "Current development" above.
+
+- [ ] [P2] (decision-maker) Q4: fix in the next version the four findings
+      of the installation of 1.2.0 on gescom (2026-11-25): cause given by
+      Dolibarr lost when the user is not created; rights not given to the
+      group in that case; key shown as missing before its wanted manual
+      generation (neutral state "To generate"); `generateKey()` without
+      effect when `API_IN_TOKEN_TABLE` is on (irest-dolibarr:SPEC-0004);
+      default: yes
+- [ ] [P2] (decision-maker) Q5: check `install/manifest.json` in the
+      release build (`.github/scripts/build-release.sh`), planned from
+      1.2.0 (irest-dolibarr:SPEC-0004); default: with the next release
+- [ ] [P2] (decision-maker) Q9: accept the list of API versions decided by
+      irest:ADR-0007, D7 instead of the strict equality in `ImRstClient`
+      (irest-dolibarr:SPEC-0002); default: with the next version
+- [ ] [P3] (decision-maker) Q7: say in `README.md` that the module "API
+      REST" is required in both modes since 1.2.0
+      (irest-dolibarr:ADR-0001); default: with the next release
+- [ ] [P3] (decision-maker) Q8: write "23 (24 not checked yet)" in
+      `README.md` until Dolibarr 24 is checked, see the line on Dolibarr 24
+      above (irest-dolibarr:ADR-0001); default: with the next release
+- [ ] [P3] (decision-maker) Q12: show an error when the mode could not be
+      saved (`admin/setup.php`) (irest-dolibarr:SPEC-0002); default: yes,
+      minor fix
+- [ ] [P3] (decision-maker) Q10: unit tests or static analysis (PHPStan
+      with the DoliDev sources) (irest-dolibarr:ADR-0001); default: not for
+      now
+- [ ] [P3] (decision-maker) Q11: home widget "Banks of hours running out"
+      (irest-dolibarr:SPEC-0001); default: later
+
 ## Hub connection
 
 Space `irest-dolibarr`, root `projets/irest-dolibarr`, corpus in the hub
@@ -68,19 +102,27 @@ Space `irest-dolibarr`, root `projets/irest-dolibarr`, corpus in the hub
 "Raccordement de Module-iREST" (closed when this file was written,
 2026-12-16).
 
-- [ ] [P1] Run the retrospective (socle:FLOW-0008) on the code, the git
+- [x] [P1] Run the retrospective (socle:FLOW-0008) on the code, the git
       history (8 commits from 2026-10-31, tags `v1.1.0` and `v1.2.0`), the
       `ChangeLog.md` and `README.md`, the notes in `.claude/notes/` and the
       archived context (`#Archives/Module-iREST-contexte.2026-12-16.md`,
       `#Archives/Module-iREST-CLAUDE.2026-11-22.md`), and the decisions
       recorded on the i-REST side (irest:ADR-0007, irest:REF-0001, i-REST
       notes); it rebuilds the project manifest and the ADR "Technical
-      environment", with a coverage matrix
-- [ ] [P1] (decision-maker) Audience, real stage of the project
+      environment", with a coverage matrix. Done on 2026-12-16:
+      irest-dolibarr:REPORT-0001 (318 lines, validated by the
+      decision-maker), FOUND-0001 and ADR-0001 signed, SPEC-0001 to
+      SPEC-0004 in draft; the code is read at `629e813`, version 1.3.0
+      (`146eb74`) not covered (Q15)
+- [x] [P1] (decision-maker) Audience, real stage of the project
       (socle:FLOW-0006) and central bet: instructed by the retrospective,
-      settled by the decision-maker
-- [ ] [P1] (decision-maker) Sign the project manifest and the ADR
-      "Technical environment" (socle:FLOW-0007, CORPUS)
+      settled by the decision-maker. Done on 2026-12-16: questions Q1 to
+      Q3 of irest-dolibarr:REPORT-0001, recorded in
+      irest-dolibarr:FOUND-0001
+- [x] [P1] (decision-maker) Sign the project manifest and the ADR
+      "Technical environment" (socle:FLOW-0007, CORPUS). Done on
+      2026-12-16: irest-dolibarr:FOUND-0001 and ADR-0001 in 1.0.0
+      (irest-dolibarr:REF-0001, J-012)
 - [ ] [P1] Gate of the project (socle:FLOW-0007, PORTES): `verifier.json`
       reaching the hub lint, both false-green tests, then green
 - [x] [P2] (decision-maker) Commit `PILOTAGE.md` and `TODO.md` in this
