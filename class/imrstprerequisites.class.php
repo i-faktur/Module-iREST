@@ -177,7 +177,7 @@ class ImRstPrerequisites
 			if ($type !== $spec['type']) {
 				return array('status' => 'different', 'detail' => $langs->transnoentitiesnoconv('IM_RST_TypeIs', $type, $spec['type']), 'label' => $label);
 			}
-			if ($spec['type'] === 'select') {
+			if ($spec['type'] === 'select' || $spec['type'] === 'checkbox') {
 				$options = $extrafields->attributes[$spec['elementtype']]['param'][$spec['attrname']]['options'] ?? array();
 				$missing = array_diff(array_column($spec['values'], 'key'), array_map('strval', array_keys($options)));
 				if (!empty($missing)) {
@@ -188,9 +188,11 @@ class ImRstPrerequisites
 			return array('status' => 'present', 'detail' => null, 'label' => $label);
 		}
 		if ($prerequisite['kind'] === self::KIND_CATEGORY) {
-			$label = $langs->trans('IM_RST_CategoryNamed', $spec['label']);
-			// i-REST looks for the category among the customer and supplier categories
-			foreach (array(Categorie::TYPE_CUSTOMER, Categorie::TYPE_SUPPLIER) as $type) {
+			// A product category is looked for among the product categories; any other among the customer and supplier
+			// categories, as i-REST does (since 1.3.1: before, a product category was always reported missing)
+			$product = ($spec['type'] ?? '') === Categorie::TYPE_PRODUCT;
+			$label = $langs->trans($product ? 'IM_RST_ProductCategoryNamed' : 'IM_RST_CategoryNamed', $spec['label']);
+			foreach ($product ? array(Categorie::TYPE_PRODUCT) : array(Categorie::TYPE_CUSTOMER, Categorie::TYPE_SUPPLIER) as $type) {
 				$category = new Categorie($this->db);
 				if ($category->fetch(0, (string) $spec['label'], $type) > 0) {
 					return array('status' => 'present', 'detail' => null, 'label' => $label);
@@ -204,21 +206,24 @@ class ImRstPrerequisites
 	}
 
 	/**
-	 * Creates an extra field as declared by i-REST.
+	 * Creates an extra field as declared by i-REST: the values of a list or of boxes to tick, the object of a link
+	 * ("Product:product/class/product.class.php:0:(t.fk_product_type:=:1)", since 1.3.1).
 	 *
-	 * @param  array<string,mixed> $spec  elementtype, attrname, type, size, position, list, alwayseditable, label, values
+	 * @param  array<string,mixed> $spec  elementtype, attrname, type, size, position, list, alwayseditable, label, values, link
 	 * @param  Translate           $langs Translations
 	 * @return int                        > 0 if created, <= 0 on error
 	 */
 	private function createExtraField($spec, $langs)
 	{
 		$param = '';
-		if ($spec['type'] === 'select') {
+		if ($spec['type'] === 'select' || $spec['type'] === 'checkbox') {
 			$options = array();
 			foreach ($spec['values'] as $value) {
 				$options[(string) $value['key']] = self::text($value['label'], $langs);
 			}
 			$param = array('options' => $options);
+		} elseif ($spec['type'] === 'link') {
+			$param = array('options' => array((string) ($spec['link'] ?? '') => null));
 		}
 		$extrafields = new ExtraFields($this->db);
 

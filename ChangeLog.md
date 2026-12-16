@@ -2,6 +2,17 @@
 
 All notable changes of iRest for Dolibarr. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Prerequisites of the surcharges of i-REST (irest:SPEC-0001, "Majorations"; irest:REF-0001, J-120): extra fields of
+  type checkbox (its values checked like a list) and link (to a service, parameter given by i-REST) created and
+  checked by the page "Preparation"; names of the categories, proposals and orders in the labels of the extra fields.
+
+### Fixed
+- A product category declared by i-REST (quoted services, surcharges) is looked for among the product categories: it
+  was always reported missing.
+
 ## [1.3.0] - 2026-12-16
 
 ### Added
