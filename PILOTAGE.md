@@ -168,7 +168,10 @@ in the hub list `REMONTEES.md` when it appears (local:STD-0008).
 - Line endings: LF (`.gitattributes`, `* text=auto eol=lf`).
 - User documentation: every user-visible change adds an entry to
   `.claude/notes/documentation-utilisateur.md` (local:STD-0002, G9).
-- Test register: not activated (local:STD-0010).
+- Test register: activated on 2026-12-16 (local:STD-0010): register
+  irest-dolibarr:REF-0002, test data irest-dolibarr:REF-0003; no test plan
+  yet. A trial still to do goes to the register and blocks neither a commit
+  nor the next step (local:STD-0002, G8).
 
 ## 12. Known pitfalls
 
