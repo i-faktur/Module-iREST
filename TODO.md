@@ -82,24 +82,30 @@ the gate does not run yet; raised as debts by the decision-maker on
 2026-12-16 (irest-dolibarr:REF-0001, J-013). Until then, trials go through
 the test register irest-dolibarr:REF-0002.
 
-- [ ] [P2] [DETTE] (decision-maker) E3: unit tests of the classes without
+- [x] [P2] [DETTE] (decision-maker) E3: unit tests of the classes without
       Dolibarr state (API version check and answers of `ImRstClient`,
       states of `ImRstPrerequisites`, rights expected by `ImRstInstaller`
       from `install/manifest.json`), with a step `tests_unitaires` in
       `verifier.json`. Kept as a debt on 2026-12-16, PHPStan coming first
-      (J-015)
-- [ ] [P2] [DETTE] (decision-maker) E4: an automated end-to-end run (smoke)
+      (J-015). Done on 2026-12-17: `dev/tests/unit` with the PHPUnit of
+      i-REST, step `tests_unitaires`; also the version of the module, the
+      keys of documents and the three languages
+- [x] [P2] [DETTE] (decision-maker) E4: an automated end-to-end run (smoke)
       against DoliDev, with a step `e2e` in `verifier.json`. Kept as a debt
       on 2026-12-16: the test plan (irest-dolibarr:GUIDE-0001), run by the
-      agent on request, stands for it (J-015)
-- [ ] [P2] [DETTE] (decision-maker) E8: anti-drift test of operability:
+      agent on request, stands for it (J-015). Done on 2026-12-17:
+      `dev/tests/e2e`, step `e2e`, not blocking (pages and API deployed,
+      without key); the round trip of a document waits for a key file given
+      by the decision-maker (`IM_RST_E2E_KEY_FILE`)
+- [x] [P2] [DETTE] (decision-maker) E8: anti-drift test of operability:
       every state shown to a user also reachable by the console
       `scripts/irest_install.php` (JSON output) or the Dolibarr log,
       checked by a test. Decided on 2026-12-16: in 1.3.1, the mode and the
       date of the last data written by i-REST in the JSON output, and the
       errors of i-REST shown on screen written to the Dolibarr log; the
       test waits for E3 (J-015). That part done on 2026-12-16 (register
-      R-041); the line stays open for the test
+      R-041); the line stays open for the test. Test done on 2026-12-17:
+      `dev/tests/operability`, step `anti_derive`
 
 ## Questions of the retrospective
 

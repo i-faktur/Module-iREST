@@ -28,6 +28,36 @@
         "--memory-limit=1G"
       ],
       "obligatoire": true
+    },
+    {
+      "nom": "tests_unitaires",
+      "commande": [
+        "php",
+        "../i-REST/vendor/bin/phpunit",
+        "--testsuite",
+        "unit"
+      ],
+      "obligatoire": true
+    },
+    {
+      "nom": "anti_derive",
+      "commande": [
+        "php",
+        "../i-REST/vendor/bin/phpunit",
+        "--testsuite",
+        "operability"
+      ],
+      "obligatoire": true
+    },
+    {
+      "nom": "e2e",
+      "commande": [
+        "php",
+        "../i-REST/vendor/bin/phpunit",
+        "--testsuite",
+        "e2e"
+      ],
+      "obligatoire": false
     }
   ]
 }

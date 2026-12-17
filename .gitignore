@@ -1,3 +1,4 @@
 /vendor/
 /.phpstan-cache/
 /phpstan.neon
+/.phpunit.cache/

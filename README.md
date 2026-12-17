@@ -114,8 +114,17 @@ i-Context takes it into account.
 
 The module has no Composer dependency. The gate (`verifier.json`) runs the PHPStan installed in the repository of
 i-REST, next to this one: `php ../i-REST/vendor/bin/phpstan analyse` analyses the module against the sources of the
-Dolibarr in `../DoliDev` (`phpstan.neon.dist`; copy it to `phpstan.neon` to read another Dolibarr). None of these files
-is in the release archive.
+Dolibarr in `../DoliDev` (`phpstan.neon.dist`; copy it to `phpstan.neon` to read another Dolibarr). It also runs the
+tests with the PHPUnit of i-REST (`phpunit.xml.dist`, `dev/tests`), one suite per step:
+
+- `unit`: the classes of the module without database nor network, loaded with the functions of the Dolibarr in
+  `../DoliDev` (variable `IM_RST_TEST_DOLIBARR` for another one); translations in the three languages.
+- `operability`: every state shown to a user is also given by the console or written to the Dolibarr log.
+- `e2e` (not blocking): the pages and the API of the module deployed in DoliDev answer (variable `IM_RST_E2E_URL` for
+  another test Dolibarr, never a production one). With `IM_RST_E2E_KEY_FILE`, path of a file outside the repository
+  holding the API key of a user allowed to write the documents of i-REST, a document is also written, read and deleted.
+
+Run one with `php ../i-REST/vendor/bin/phpunit --testsuite unit`. None of these files is in the release archive.
 
 ## License
 

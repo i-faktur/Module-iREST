@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tests of iRest for Dolibarr (TODO.md, E3, E4 and E8), run with the PHPUnit installed in the repository of i-REST,
+  next to this one, one test suite per step of verifier.json (unit, operability, e2e). Not in the release archive.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="../i-REST/vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="dev/tests/bootstrap.php"
+         cacheDirectory=".phpunit.cache"
+         colors="false"
+         failOnWarning="true"
+         failOnRisky="true">
+    <testsuites>
+        <testsuite name="unit">
+            <directory>dev/tests/unit</directory>
+        </testsuite>
+        <testsuite name="operability">
+            <directory>dev/tests/operability</directory>
+        </testsuite>
+        <testsuite name="e2e">
+            <directory>dev/tests/e2e</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

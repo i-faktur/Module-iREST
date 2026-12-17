@@ -5,6 +5,9 @@ All notable changes of iRest for Dolibarr. Versions follow [Semantic Versioning]
 ## [Unreleased]
 
 ### Added
+- Gate: tests run with the PHPUnit of i-REST (`phpunit.xml.dist`, `dev/tests`): unit tests of the classes without
+  database (E3), anti-drift test of operability between the screens, the console and the log (E8), and a smoke run of
+  the pages and the API deployed in DoliDev (E4, not blocking). Not in the release archive.
 - `README.md`: rights of the module, online help with i-Context, troubleshooting (states of the installation, mode not
   saved, errors in the log, exit codes of the install script).
 
