@@ -21,8 +21,10 @@ shows what i-REST computes and creates what i-REST declares, in one of two modes
   to a GLPI project of the customer (amendment).
 - **Preparation** (setup of the module): what the workflows of i-REST need in this Dolibarr (extra fields of the
   third parties and contract lines, category of the third parties to sync), with its state; the missing elements are
-  created with the rights of the administrator signed in, nothing that exists is changed. The state is sent back to
-  i-REST, which refuses to turn on a workflow while a required element is missing.
+  created with the rights of the administrator signed in, nothing that exists is changed. While they are created,
+  the button *Create the ticked elements* is greyed out and reads *Creating the elements…*: a second click sends
+  nothing. The state is sent back to i-REST, which refuses to turn on a workflow while a required element is
+  missing.
 
 ## Requirements
 
