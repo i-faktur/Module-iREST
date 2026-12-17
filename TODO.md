@@ -42,10 +42,13 @@ approval.
       which recommends the companion version. Trials: test register R-034
       to R-041. Done on 2026-12-16: version 1.3.1 released, tag `v1.3.1`
       ("Publie la 1.3.1", irest-dolibarr:REF-0001, J-016)
-- [ ] [P2] Cause of the first opening of "Preparation" in push mode that
+- [x] [P2] Cause of the first opening of "Preparation" in push mode that
       wrote no report to i-REST (2026-11-22, not found: the Dolibarr log
       was not readable from the container); the page now reports a report
-      not sent
+      not sent. Log of DoliDev read on 2026-12-17 (test register R-033,
+      to be confirmed): the first opening, at 01:11:47, did write the
+      report, 24 minutes after i-REST sent the prerequisites; no report
+      before that time only means the page had not been opened yet
 - [ ] [P2] (decision-maker) Affairs of quoted services in push mode: the
       tab "Affair" works in read mode only (decision of 2026-12-16);
       showing them in push mode needs i-REST to write a document per
