@@ -66,6 +66,7 @@ IM_RST_Present=Vorhanden
 IM_RST_Missing=Fehlt
 IM_RST_Different=Abweichend
 IM_RST_CreateTicked=Angekreuzte Elemente anlegen
+IM_RST_Creating=Elemente werden angelegt…
 IM_RST_Created=Angelegt: %s
 IM_RST_NotCreated=Nicht angelegt (siehe Protokoll): %s
 IM_RST_NothingCreated=Nichts wurde angelegt.

@@ -66,6 +66,7 @@ IM_RST_Present=Present
 IM_RST_Missing=Missing
 IM_RST_Different=Different
 IM_RST_CreateTicked=Create the ticked elements
+IM_RST_Creating=Creating the elements…
 IM_RST_Created=Created: %s
 IM_RST_NotCreated=Not created (see the log): %s
 IM_RST_NothingCreated=Nothing was created.

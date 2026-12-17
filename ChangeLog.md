@@ -11,6 +11,10 @@ All notable changes of iRest for Dolibarr. Versions follow [Semantic Versioning]
 - `README.md`: rights of the module, online help with i-Context, troubleshooting (states of the installation, mode not
   saved, errors in the log, exit codes of the install script).
 
+### Fixed
+- Page "Preparation": after the click on "Create the ticked elements", the button is turned off and says the creation
+  is running; a second click no longer sends the form again, whose answer could hide what the first one created.
+
 ## [1.3.1] - 2026-12-16
 
 ### Added

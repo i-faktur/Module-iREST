@@ -66,6 +66,7 @@ IM_RST_Present=Présent
 IM_RST_Missing=Manquant
 IM_RST_Different=Différent
 IM_RST_CreateTicked=Créer les éléments cochés
+IM_RST_Creating=Création des éléments en cours…
 IM_RST_Created=Créé : %s
 IM_RST_NotCreated=Non créé (voir le journal) : %s
 IM_RST_NothingCreated=Rien n'a été créé.

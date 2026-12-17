@@ -131,7 +131,7 @@ if ($states === null) {
 } elseif (empty($states)) {
 	print '<span class="opacitymedium">'.$langs->trans('IM_RST_NothingNeeded').'</span>';
 } else {
-	print '<form method="POST" action="'.$_SERVER['PHP_SELF'].'">';
+	print '<form method="POST" action="'.$_SERVER['PHP_SELF'].'" id="im_rst_prerequisites">';
 	print '<input type="hidden" name="token" value="'.newToken().'">';
 	print '<input type="hidden" name="action" value="create">';
 	print '<table class="noborder centpercent">';
@@ -172,8 +172,23 @@ if ($states === null) {
 		print '</tr>';
 	}
 	print '</table>';
-	print '<div class="center"><input type="submit" class="button" value="'.dol_escape_htmltag($langs->trans('IM_RST_CreateTicked')).'"></div>';
+	print '<div class="center"><input type="submit" class="button" id="im_rst_create" value="'.dol_escape_htmltag($langs->trans('IM_RST_CreateTicked')).'"></div>';
 	print '</form>';
+	if (!empty($conf->use_javascript_ajax)) {
+		// The creation of many elements takes seconds: the button shows it, and a second click no longer sends the
+		// form again, whose answer would hide what the first one created (test register R-043)
+		print '<script>
+		document.getElementById("im_rst_prerequisites").addEventListener("submit", function (event) {
+			var button = document.getElementById("im_rst_create");
+			if (button.disabled) {
+				event.preventDefault();
+				return;
+			}
+			button.disabled = true;
+			button.value = "'.dol_escape_js($langs->transnoentitiesnoconv('IM_RST_Creating')).'";
+		});
+		</script>';
+	}
 }
 
 print dol_get_fiche_end();
