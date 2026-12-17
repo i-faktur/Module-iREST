@@ -49,7 +49,7 @@ class modIrest extends DolibarrModules
 		$this->descriptionlong = 'IM_RST_ModuleDescription';
 		$this->editor_name = 'I-Motion SARL';
 		$this->editor_url = 'https://www.i-motion.fr';
-		$this->version = '1.3.1';
+		$this->version = '1.3.2';
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
 		$this->picto = 'fa-hourglass-half';
 
