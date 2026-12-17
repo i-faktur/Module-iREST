@@ -70,9 +70,10 @@ approval.
       `dolDecrypt()`) were also checked in the 23 sources
 - [ ] [P2] (decision-maker) Submodule of `Dolibarr-i-faktur` (SellYourSaas
       instances): to decide when the package is made (local:FLOW-0001)
-- [ ] [P3] Report the entries of `.claude/notes/documentation-utilisateur.md`
+- [x] [P3] Report the entries of `.claude/notes/documentation-utilisateur.md`
       into the user documentation, on the decision-maker's request
-      (local:STD-0002, G9)
+      (local:STD-0002, G9). Done on 2026-12-17: the nine entries, in
+      `README.md` (rights, online help, troubleshooting)
 
 ## Gate debts
 

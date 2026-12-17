@@ -77,6 +77,39 @@ With the module Multicompany, everything is set per entity: address of i-REST, k
 written by i-REST. Each entity is thus its own connection in i-REST: install and configure the module in each entity
 that uses i-REST. In mode push, i-REST writes into the entity of its API user (header `DOLAPIENTITY` recommended).
 
+## Rights
+
+| Right | Give it to |
+| --- | --- |
+| *See the banks of hours computed by i-REST* | the users who see the tab "Banks of hours" of the third parties and contracts |
+| *See the banks of hours of all the customers* | the internal users who use the menu *Third parties > Banks of hours* |
+| *Write the data sent by i-REST* | the API user of i-REST only, in mode push |
+| *Decide the overruns of the affairs of quoted services* | the users who set, in the tab "Affair", the hours of overrun billed again |
+
+The group *i-REST API* created at the installation receives the rights that the workflows of i-REST need, including
+those of the quoted services (proposals and orders in Dolibarr; projects, tasks and tickets in GLPI).
+
+## Online help
+
+With the module i-Context, the module registers its help: the help panel offers it next to the help of the third
+parties and of the contracts, for the tab "Banks of hours". After an update, disable then enable the module so that
+i-Context takes it into account.
+
+## Troubleshooting
+
+- **Tab *Installation***: each element is *Present*, *Missing*, *Already exists, not managed* (an element of the same
+  name that the module did not create: left as it is), *Module turned off*, or *To generate* for the API key. *To
+  generate* is the normal state before the first generation of the key, not a fault. When Dolibarr refuses to create
+  the API user or the group, its reason is shown; the group still receives its rights. With the Dolibarr option
+  `API_IN_TOKEN_TABLE`, *Generate the key* replaces the previous keys of the API user in the entity.
+- **Setup, mode**: when the mode cannot be saved, the page says so and the previous mode stays in force.
+- **Errors of i-REST**: an error shown on a screen of the module is also written to the Dolibarr log, with the mode
+  of the entity; the key never is.
+- **Command line** (`scripts/irest_install.php`, as the user of the site): exit code 0 when everything is in place
+  (the key may still be to generate), 1 when something is missing, 2 when waiting for i-REST (no address given), 3
+  when i-REST cannot be reached. The output gives the states, the entity, its mode (`mode`) and the date of the last
+  data written by i-REST (`last_push`, `null` if none).
+
 ## Development
 
 The module has no Composer dependency. The gate (`verifier.json`) runs the PHPStan installed in the repository of

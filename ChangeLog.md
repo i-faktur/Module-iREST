@@ -2,6 +2,12 @@
 
 All notable changes of iRest for Dolibarr. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- `README.md`: rights of the module, online help with i-Context, troubleshooting (states of the installation, mode not
+  saved, errors in the log, exit codes of the install script).
+
 ## [1.3.1] - 2026-12-16
 
 ### Added
