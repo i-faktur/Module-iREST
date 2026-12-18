@@ -1,8 +1,14 @@
 # Changelog
 
-All notable changes of iRest for Dolibarr. Versions follow [Semantic Versioning](https://semver.org/).
+All notable changes of GLPI for Dolibarr (i-REST). Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+### Changed
+- Name shown to the users: *GLPI for Dolibarr (i-REST)*, formerly *iRest for Dolibarr*, and a description that says
+  the module shows the hours and affairs of the GLPI tickets computed by i-REST, with no direct connection to GLPI
+  (decision of 2026-12-18, irest-dolibarr:REF-0001). The technical names do not change: folder `irest`, class
+  `modIrest`, constants `IM_RST_*`, table, API routes and archive `module_irest-X.Y.Z.zip`.
 
 ### Fixed
 - Page "Preparation": the extra fields of the products declared by i-REST for the catalogue of the website

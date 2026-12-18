@@ -1,4 +1,4 @@
-# TODO — iRest for Dolibarr
+# TODO — GLPI for Dolibarr (i-REST)
 
 **Nothing is deleted: tick it, with the date and the proof.** Each open line
 carries a priority right after the box: `- [ ] [P1] …`.

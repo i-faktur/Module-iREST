@@ -1,10 +1,10 @@
 # Copyright (C) 2026 I-Motion SARL
-# iRest for Dolibarr, GPL-3.0-or-later
+# GLPI for Dolibarr (i-REST), GPL-3.0-or-later
 #
 # Keys of the module: prefix IM_RST_ (charter of I-Motion), except the names of the module imposed by Dolibarr
 
-Module407006Name=iRest for Dolibarr
-Module407006Desc=Begleiter von i-REST: Stundenkontingente der Kunden und Vorbereitung von Dolibarr
+Module407006Name=GLPI for Dolibarr (i-REST)
+Module407006Desc=Stundenkontingente und Vorhaben der GLPI-Tickets, von i-REST berechnet, und Vorbereitung von Dolibarr; keine direkte Verbindung zu GLPI
 IM_RST_ModuleDescription=Begleiter von i-REST: Stundenkontingente der Kunden und Vorbereitung von Dolibarr
 IM_RST_RightReadHoursBanks=Die von i-REST berechneten Stundenkontingente sehen
 IM_RST_RightReadAllHoursBanks=Die Stundenkontingente aller Kunden sehen (Menü Geschäftspartner > Stundenkontingente)
@@ -38,8 +38,8 @@ IM_RST_NoTaskTaken=Noch keine Aufgabe auf die Stundenkontingente gebucht.
 IM_RST_BilledOn=Abgerechnet am
 IM_RST_Ticket=GLPI-Ticket
 IM_RST_Hours=Stunden
-IM_RST_SetupTitle=iRest for Dolibarr
-IM_RST_SetupHelp=iRest for Dolibarr zeigt auf den Karten der Geschäftspartner und Verträge die von i-REST berechneten Stundenkontingente und legt in Dolibarr an, was die Workflows von i-REST brauchen. Der Schlüssel wird in i-REST erzeugt, auf der Seite der Dolibarr-Verbindung (Begleitanwendung).
+IM_RST_SetupTitle=GLPI for Dolibarr (i-REST)
+IM_RST_SetupHelp=GLPI for Dolibarr (i-REST) zeigt auf den Karten der Geschäftspartner und Verträge die von i-REST berechneten Stundenkontingente und legt in Dolibarr an, was die Workflows von i-REST brauchen. Der Schlüssel wird in i-REST erzeugt, auf der Seite der Dolibarr-Verbindung (Begleitanwendung).
 IM_RST_ApiUrl=Adresse von i-REST
 IM_RST_ApiKey=Schlüssel der API von i-REST
 IM_RST_KeySaved=Ein Schlüssel ist gespeichert. Leer lassen, um ihn zu behalten.
@@ -50,7 +50,7 @@ IM_RST_StatusOk=i-REST antwortet: Verbindung „%s“.
 IM_RST_ErrorUrl=Die Adresse von i-REST muss mit http:// oder https:// beginnen.
 IM_RST_ErrorTimeout=Die Zeitüberschreitung ist eine Anzahl Sekunden zwischen 1 und 120.
 IM_RST_ErrorModeNotSaved=Der Modus konnte nicht gespeichert werden: der bisherige Modus bleibt gültig (siehe Dolibarr-Protokoll).
-IM_RST_ErrorNotConfigured=iRest for Dolibarr ist noch nicht konfiguriert: Adresse von i-REST und Schlüssel seiner API (Einrichtung des Moduls).
+IM_RST_ErrorNotConfigured=GLPI for Dolibarr (i-REST) ist noch nicht konfiguriert: Adresse von i-REST und Schlüssel seiner API (Einrichtung des Moduls).
 IM_RST_ErrorUnauthorized=i-REST lehnt den Schlüssel der Einrichtung ab: Erzeugen Sie in i-REST einen neuen (Seite der Verbindung, Begleitanwendung).
 IM_RST_ErrorUnsupportedVersion=Diese Version des Moduls unterstützt die Version von i-REST nicht.
 IM_RST_ErrorNotLinked=Dieser Geschäftspartner ist in i-REST mit keiner GLPI-Entität verknüpft.
@@ -90,7 +90,7 @@ IM_RST_ModePushHelp=i-REST schreibt die Stundenkontingente und die Voraussetzung
 IM_RST_LastWrite=Letzte von i-REST geschriebene Daten
 IM_RST_NothingWritten=i-REST hat noch nichts geschrieben
 IM_RST_ApiUser=API-Benutzer von i-REST
-IM_RST_ApiUserHelp=Geben Sie ihm das Recht „Die von i-REST gesendeten Daten schreiben“ von iRest for Dolibarr (Modul API REST aktiviert).
+IM_RST_ApiUserHelp=Geben Sie ihm das Recht „Die von i-REST gesendeten Daten schreiben“ von GLPI for Dolibarr (i-REST); das Modul API REST muss aktiviert sein.
 IM_RST_TestPush=Die von i-REST geschriebenen Daten prüfen
 IM_RST_PushOk=Daten von i-REST gefunden: Verbindung „%s“.
 IM_RST_ErrorNotPushed=i-REST hat seine Daten noch nicht in dieses Dolibarr geschrieben (Modus Senden): Prüfen Sie den Modus der Verbindung in i-REST und das Recht seines API-Benutzers.

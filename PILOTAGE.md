@@ -10,7 +10,7 @@ this is the file to correct.
 
 ## 1. This repository in five lines
 
-iRest for Dolibarr is a Dolibarr module by I-Motion SARL, its authors: there
+GLPI for Dolibarr (i-REST) is a Dolibarr module by I-Motion SARL, its authors: there
 is no upstream to follow. It is the Dolibarr companion of i-REST
 (irest:ADR-0007): it shows what i-REST computes (banks of hours) and creates
 what i-REST declares (prerequisites, and since 1.2.0 the API user, group and

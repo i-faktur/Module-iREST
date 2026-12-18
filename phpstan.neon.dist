@@ -1,4 +1,4 @@
-# Static analysis of iRest for Dolibarr (irest-dolibarr:REF-0001, J-015, Q10), step "phpstan" of the gate.
+# Static analysis of GLPI for Dolibarr (i-REST), step "phpstan" of the gate (irest-dolibarr:REF-0001, J-015, Q10).
 # The sources of Dolibarr are scanned, never analysed: those of DoliDev, next to this repository, so that the module is
 # checked against the Dolibarr it is tried on. To read another Dolibarr, copy this file to phpstan.neon (not versioned,
 # read first by PHPStan) and change the paths.

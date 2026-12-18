@@ -1,10 +1,10 @@
 # Copyright (C) 2026 I-Motion SARL
-# iRest for Dolibarr, GPL-3.0-or-later
+# GLPI for Dolibarr (i-REST), GPL-3.0-or-later
 #
 # Keys of the module: prefix IM_RST_ (charter of I-Motion), except the names of the module imposed by Dolibarr
 
-Module407006Name=iRest for Dolibarr
-Module407006Desc=Companion of i-REST: banks of hours of the customers and preparation of Dolibarr
+Module407006Name=GLPI for Dolibarr (i-REST)
+Module407006Desc=Banks of hours and affairs of the GLPI tickets, computed by i-REST, and preparation of Dolibarr; no direct connection to GLPI
 IM_RST_ModuleDescription=Companion of i-REST: banks of hours of the customers and preparation of Dolibarr
 IM_RST_RightReadHoursBanks=See the banks of hours computed by i-REST
 IM_RST_RightReadAllHoursBanks=See the banks of hours of all the customers (menu Third parties > Banks of hours)
@@ -38,8 +38,8 @@ IM_RST_NoTaskTaken=No task taken from the banks of hours yet.
 IM_RST_BilledOn=Billed on
 IM_RST_Ticket=GLPI ticket
 IM_RST_Hours=Hours
-IM_RST_SetupTitle=iRest for Dolibarr
-IM_RST_SetupHelp=iRest for Dolibarr shows on the cards of the third parties and contracts the banks of hours computed by i-REST, and creates in Dolibarr what the workflows of i-REST need. The key is issued in i-REST, on the screen of the Dolibarr connection (Companion application).
+IM_RST_SetupTitle=GLPI for Dolibarr (i-REST)
+IM_RST_SetupHelp=GLPI for Dolibarr (i-REST) shows on the cards of the third parties and contracts the banks of hours computed by i-REST, and creates in Dolibarr what the workflows of i-REST need. The key is issued in i-REST, on the screen of the Dolibarr connection (Companion application).
 IM_RST_ApiUrl=Address of i-REST
 IM_RST_ApiKey=Key of the API of i-REST
 IM_RST_KeySaved=A key is saved. Leave blank to keep it.
@@ -50,7 +50,7 @@ IM_RST_StatusOk=i-REST answers: connection "%s".
 IM_RST_ErrorUrl=The address of i-REST must start with http:// or https://.
 IM_RST_ErrorTimeout=The time-out is a number of seconds between 1 and 120.
 IM_RST_ErrorModeNotSaved=The mode could not be saved: the previous mode stays in force (see the Dolibarr log).
-IM_RST_ErrorNotConfigured=iRest for Dolibarr is not configured yet: address of i-REST and key of its API (setup of the module).
+IM_RST_ErrorNotConfigured=GLPI for Dolibarr (i-REST) is not configured yet: address of i-REST and key of its API (setup of the module).
 IM_RST_ErrorUnauthorized=i-REST refuses the key of the setup: issue a new one in i-REST (screen of the connection, Companion application).
 IM_RST_ErrorUnsupportedVersion=The version of i-REST is not supported by this version of the module.
 IM_RST_ErrorNotLinked=This third party is not linked to a GLPI entity in i-REST.
@@ -90,7 +90,7 @@ IM_RST_ModePushHelp=i-REST writes the banks of hours and the prerequisites here 
 IM_RST_LastWrite=Last data written by i-REST
 IM_RST_NothingWritten=i-REST has written nothing yet
 IM_RST_ApiUser=API user of i-REST
-IM_RST_ApiUserHelp=Give it the right "Write the data sent by i-REST" of iRest for Dolibarr (module API REST enabled).
+IM_RST_ApiUserHelp=Give it the right "Write the data sent by i-REST" of GLPI for Dolibarr (i-REST); the module API REST must be enabled.
 IM_RST_TestPush=Check the data written by i-REST
 IM_RST_PushOk=Data of i-REST found: connection "%s".
 IM_RST_ErrorNotPushed=i-REST has not written its data in this Dolibarr yet (mode push): check the mode of the connection in i-REST and the right of its API user.

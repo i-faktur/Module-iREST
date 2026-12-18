@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the archive of a release of iRest for Dolibarr, installable from Home > Setup > Modules > Deploy an external
+# Builds the archive of a release of GLPI for Dolibarr (i-REST), installable from Home > Setup > Modules > Deploy an external
 # module: module_irest-X.Y.Z.zip, with the folder irest/ at its root, and its SHA-256.
 #
 # Usage: build-release.sh vX.Y.Z [tree]

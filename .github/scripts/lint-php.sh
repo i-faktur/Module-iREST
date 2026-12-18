@@ -1,5 +1,5 @@
 #!/bin/sh
-# Checks the syntax of every PHP file of iRest for Dolibarr with the php found in PATH.
+# Checks the syntax of every PHP file of GLPI for Dolibarr (i-REST) with the php found in PATH.
 # Step "php_syntax" of verifier.json, run by the gate of the hub; the release workflow
 # runs the same check under PHP 8.1, 8.2, 8.3 and 8.4.
 set -eu

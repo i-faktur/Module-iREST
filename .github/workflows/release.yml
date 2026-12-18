@@ -1,4 +1,4 @@
-# Release of iRest for Dolibarr, on a tag vX.Y.Z: checks the code, builds the archive, publishes it with its SHA-256.
+# Release of GLPI for Dolibarr (i-REST), on a tag vX.Y.Z: checks the code, builds the archive, publishes it with its SHA-256.
 name: Release
 
 on:
@@ -39,4 +39,4 @@ jobs:
         run: |
           version="${TAG#v}"
           awk -v head="## [$version]" 'index($0, head) == 1 { found = 1; next } found && /^## \[/ { exit } found' ChangeLog.md > notes.md
-          gh release create "$TAG" dist/* --verify-tag --title "iRest for Dolibarr $version" --notes-file notes.md
+          gh release create "$TAG" dist/* --verify-tag --title "GLPI for Dolibarr (i-REST) $version" --notes-file notes.md
