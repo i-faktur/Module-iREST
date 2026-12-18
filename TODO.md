@@ -223,3 +223,6 @@ Space `irest-dolibarr`, root `projets/irest-dolibarr`, corpus in the hub
       `glpi-plugin-irest`, in its own space (`irest-glpi` suggested,
       irest-dolibarr:REF-0001, J-001). Done on 2026-12-16 by another
       session: space `irest-glpi` (irest-glpi:REF-0001, J-001)
+- [ ] Enable the feature sheets (local:STD-0012, F2): create the registers
+  and run the initial inventory; requested by the decision-maker from
+  the hub dashboard on 2026-12-18.
