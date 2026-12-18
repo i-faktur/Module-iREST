@@ -55,6 +55,7 @@ approval.
       affair, and the decisions on the overruns a way back to i-REST.
       Decided on 2026-12-16: wait for a need, no customer in push mode
       uses the quoted services yet (J-015)
+  - Decision-maker's answer (2026-12-18, hub dashboard): yes, go ahead
 - [ ] [P2] (decision-maker) Multicompany compliance (local:STD-0004, R6),
       review of 2026-12-16 in `.claude/notes/2026-12-16-bilan-multisociete.md`:
       mostly compliant, the `IM_RST_*` settings are per entity. E1 (option
@@ -65,6 +66,7 @@ approval.
       irest-dolibarr:REF-0002, R-011 to R-014). Left: run the install script
       with `--entity` (R-013, as the user of the site); E2, API user in
       `MULTICOMPANY_TRANSVERSE_MODE` (R-014), not tested yet.
+  - Decision-maker's answer (2026-12-18, hub dashboard): yes, go ahead
 - [x] [P2] Check the module against the Dolibarr 24 sources before a
       delivery (`need_dolibarr_version` 23, targets 23 and 24). Done on
       2026-12-16: the step `phpstan` of the gate analyses the module
@@ -73,6 +75,7 @@ approval.
       `dolDecrypt()`) were also checked in the 23 sources
 - [ ] [P2] (decision-maker) Submodule of `Dolibarr-i-faktur` (SellYourSaas
       instances): to decide when the package is made (local:FLOW-0001)
+  - Decision-maker's answer (2026-12-18, hub dashboard): postponed
 - [x] [P3] Report the entries of `.claude/notes/documentation-utilisateur.md`
       into the user documentation, on the decision-maker's request
       (local:STD-0002, G9). Done on 2026-12-17: the nine entries, in
