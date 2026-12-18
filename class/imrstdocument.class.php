@@ -43,6 +43,12 @@ class ImRstDocument
 	/** State of the prerequisites, written by the module and read back by i-REST. */
 	const PREREQUISITES_REPORT = 'prerequisites-report';
 
+	/** Start of the key of the affairs of the quoted services of a third party, written by i-REST, followed by its id. */
+	const AFFAIRS_PREFIX = 'affairs-';
+
+	/** Start of the key of the decisions on the overruns of a third party, written by the module, followed by its id. */
+	const AFFAIR_DECISIONS_PREFIX = 'affair-decisions-';
+
 	/** Name and version of the module, given to i-REST (never stored: answered by the API from the module itself). */
 	const COMPANION = 'companion';
 
@@ -60,12 +66,13 @@ class ImRstDocument
 	/**
 	 * Reads a document of the current entity.
 	 *
-	 * @param  DoliDB $db  Database handler
-	 * @param  string $key Key of the document
+	 * @param  DoliDB $db        Database handler
+	 * @param  string $key       Key of the document
+	 * @param  bool   $forUpdate Whether the row is locked until the end of the transaction opened by the caller
 	 * @return array{content:string,date:int}|null|int Content and date of the last write (GMT timestamp), null when
 	 *                                                 absent, -1 on error
 	 */
-	public static function fetch($db, $key)
+	public static function fetch($db, $key, $forUpdate = false)
 	{
 		global $conf;
 
@@ -74,6 +81,7 @@ class ImRstDocument
 		}
 		$sql = "SELECT content, tms FROM ".MAIN_DB_PREFIX."irest_document";
 		$sql .= " WHERE doc_key = '".$db->escape($key)."' AND entity = ".((int) $conf->entity);
+		$sql .= $forUpdate ? " FOR UPDATE" : "";
 		$resql = $db->query($sql);
 		if (!$resql) {
 			dol_syslog(__METHOD__.' '.$db->lasterror(), LOG_ERR);

@@ -25,16 +25,17 @@ require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/lib/geturl.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/lib/security.lib.php';
 dol_include_once('/irest/class/imrstdocument.class.php');
+dol_include_once('/irest/class/imrstaffairs.class.php');
 
 /**
  * Data of i-REST for the pages of the module, in the mode of the setup (constant IM_RST_MODE). Mode "read" (by
  * default): calls to the API of i-REST, server to server, with the key of the setup. Mode "push": the same answers,
- * read in the documents i-REST wrote in this Dolibarr (ImRstDocument), and the report of the prerequisites written
- * there for i-REST: Dolibarr never calls i-REST. The affairs of the quoted services are read and decided in mode
- * "read" only. Failures are kept as a short code in $error (not_configured, not_pushed, report_not_written,
- * unauthorized, unsupported_version, not_linked, unavailable, invalid_response, read_mode_only, and the codes of the
- * routes of the quoted services: no_workflow, no_affair, affair_billed, invalid_hours, invalid_line,
- * glpi_unavailable); their detail goes to the Dolibarr log, never the key.
+ * read in the documents i-REST wrote in this Dolibarr (ImRstDocument), and the report of the prerequisites and the
+ * decisions on the overruns of the affairs written there for i-REST (ImRstAffairs): Dolibarr never calls i-REST.
+ * Failures are kept as a short code in $error (not_configured, not_pushed, report_not_written, decisions_not_written,
+ * unauthorized, unsupported_version, not_linked, unavailable, invalid_response, and the codes of the routes of the
+ * quoted services: no_workflow, no_affair, affair_billed, invalid_hours, invalid_line, glpi_unavailable); their detail
+ * goes to the Dolibarr log, never the key.
  */
 class ImRstClient
 {
@@ -244,7 +245,7 @@ class ImRstClient
 	}
 
 	/**
-	 * GLPI projects of a third party, through its link to a GLPI entity in i-REST (mode "read" only).
+	 * GLPI projects of a third party, through its link to a GLPI entity in i-REST.
 	 *
 	 * @param  int $thirdPartyId Id of the third party
 	 * @return array<int,array{id:string,name:string}>|null List, null on failure (see $error)
@@ -260,28 +261,47 @@ class ImRstClient
 	}
 
 	/**
-	 * Affair of quoted services of a document, line by line, as i-REST computes it (mode "read" only).
+	 * Affair of quoted services of a document, line by line, as i-REST computes it. In mode "push", the decisions
+	 * written here and not yet read by i-REST replace the decisions of i-REST in the lines, and the answer adds
+	 * "decisions_pending" (true while i-REST has not read them) and "decisions_refused" (code of the refusal of the
+	 * last decisions read by i-REST, or null).
 	 *
-	 * @param  string $type       proposal, order or invoice
-	 * @param  int    $documentId Id of the document
+	 * @param  string $type         proposal, order or invoice
+	 * @param  int    $documentId   Id of the document
+	 * @param  int    $thirdPartyId Id of the third party of the document, read in mode "push" only
 	 * @return array<string,mixed>|null Answer, null on failure (see $error; no_affair when the document has none)
 	 */
-	public function affair($type, $documentId)
+	public function affair($type, $documentId, $thirdPartyId = 0)
 	{
-		return $this->call('GET', 'quote-projects/affair', array((string) $type => (string) ((int) $documentId)));
+		return $this->call('GET', 'quote-projects/affair', array((string) $type => (string) ((int) $documentId)) + $this->pushThirdParty($thirdPartyId));
 	}
 
 	/**
 	 * Saves the decisions on the overruns of an affair: one entry per line, hours billed again (decimal text, null for
-	 * none) or all of the overrun. Nothing is saved when i-REST refuses a line (mode "read" only).
+	 * none) or all of the overrun. Nothing is saved when a line is refused. In mode "push", the decisions are written
+	 * in the document of the decisions of the third party, which i-REST reads at its next push or billing run.
 	 *
-	 * @param  int                                                   $affairId Id of the affair in i-REST
-	 * @param  array<int,array{line:int,hours:string|null,all:bool}> $lines    Decisions
-	 * @return array<string,mixed>|null Affair after the decisions, null on failure (see $error)
+	 * @param  int                                                   $affairId     Id of the affair in i-REST
+	 * @param  array<int,array{line:int,hours:string|null,all:bool}> $lines        Decisions
+	 * @param  int                                                   $thirdPartyId Id of the third party of the
+	 *                                                                             document, read in mode "push" only
+	 * @return array<string,mixed>|null Affair after the decisions (mode "read"), {"affair", "pending": true} (mode
+	 *                                  "push"), null on failure (see $error)
 	 */
-	public function decideOverruns($affairId, $lines)
+	public function decideOverruns($affairId, $lines, $thirdPartyId = 0)
 	{
-		return $this->call('POST', 'quote-projects/affair/decisions', array(), array('affair' => (int) $affairId, 'lines' => array_values($lines)));
+		return $this->call('POST', 'quote-projects/affair/decisions', $this->pushThirdParty($thirdPartyId), array('affair' => (int) $affairId, 'lines' => array_values($lines)));
+	}
+
+	/**
+	 * Third party given to the reading of the documents in mode "push"; i-REST finds it by itself in mode "read".
+	 *
+	 * @param  int                  $thirdPartyId Id of the third party
+	 * @return array<string,string>               Parameter "thirdparty" in mode "push", nothing in mode "read"
+	 */
+	private function pushThirdParty($thirdPartyId)
+	{
+		return $this->mode === self::MODE_PUSH ? array('thirdparty' => (string) ((int) $thirdPartyId)) : array();
 	}
 
 	/**
@@ -297,13 +317,7 @@ class ImRstClient
 	{
 		$this->error = '';
 		if ($this->mode === self::MODE_PUSH) {
-			if (strpos($path, 'quote-projects/') === 0) {
-				// i-REST writes no document of the affairs: they need the mode "read"
-				$this->error = 'read_mode_only';
-				return null;
-			}
-
-			return $this->local($method, $path, $query, $body);
+			return strpos($path, 'quote-projects/') === 0 ? $this->localAffairs($method, $path, $query, $body) : $this->local($method, $path, $query, $body);
 		}
 		if ($this->url === '' || $this->apiKey === '') {
 			$this->error = 'not_configured';
@@ -397,6 +411,124 @@ class ImRstClient
 	}
 
 	/**
+	 * Answer of a route of the quoted services read in the document of the affairs of the third party written by
+	 * i-REST, or decisions written in the document of the decisions of the third party (mode "push").
+	 *
+	 * @param  string                   $method GET or POST
+	 * @param  string                   $path   Path after /api/v1/
+	 * @param  array<string,string>     $query  Parameters of the URL, with "thirdparty"
+	 * @param  array<string,mixed>|null $body   Body of the call
+	 * @return array<string,mixed>|null         Answer, null on failure (see $error)
+	 */
+	private function localAffairs($method, $path, $query, $body)
+	{
+		global $db, $user;
+
+		$thirdPartyId = (int) ($query['thirdparty'] ?? 0);
+		$document = $thirdPartyId > 0 ? ImRstDocument::fetch($db, ImRstDocument::AFFAIRS_PREFIX.$thirdPartyId) : null;
+		if ($document === -1) {
+			$this->error = 'invalid_response';
+			return null;
+		}
+		if ($document === null) {
+			// i-REST writes one document per linked customer of a workflow of quoted services
+			$this->error = ImRstDocument::lastWrite($db) !== null ? 'not_linked' : 'not_pushed';
+			return null;
+		}
+		$affairs = json_decode($document['content'], true);
+		if (!is_array($affairs)) {
+			$this->error = 'invalid_response';
+			return null;
+		}
+
+		if ($method === 'GET' && $path === 'quote-projects/projects') {
+			if (!is_array($affairs['projects'] ?? null)) {
+				$this->error = 'glpi_unavailable';
+				return null;
+			}
+
+			return array('projects' => $affairs['projects']);
+		}
+
+		$decisionsKey = ImRstDocument::AFFAIR_DECISIONS_PREFIX.$thirdPartyId;
+		if ($method === 'GET' && $path === 'quote-projects/affair') {
+			$type = '';
+			foreach (array('proposal', 'order', 'invoice') as $kind) {
+				if (isset($query[$kind])) {
+					$type = $kind;
+				}
+			}
+			$answer = ImRstAffairs::find($affairs, $type, (int) ($query[$type] ?? 0));
+			if ($answer === null) {
+				$this->error = 'no_affair';
+				return null;
+			}
+			$decisions = ImRstDocument::fetch($db, $decisionsKey);
+			if ($decisions === -1) {
+				$this->error = 'invalid_response';
+				return null;
+			}
+			$outcome = ImRstAffairs::outcome($affairs, $decisions === null ? null : $decisions['content'], (int) $answer['affair']['id']);
+			foreach ((array) ($answer['lines'] ?? array()) as $index => $line) {
+				if (isset($outcome['pending'][(int) $line['id']])) {
+					$answer['lines'][$index]['decision'] = $outcome['pending'][(int) $line['id']];
+				}
+			}
+			$answer['decisions_pending'] = $outcome['pending'] !== null;
+			$answer['decisions_refused'] = $outcome['refused'];
+
+			return $answer;
+		}
+
+		if ($method === 'POST' && $path === 'quote-projects/affair/decisions') {
+			$affairId = (int) ($body['affair'] ?? 0);
+			$answer = ImRstAffairs::byId($affairs, $affairId);
+			if ($answer === null) {
+				$this->error = 'no_affair';
+				return null;
+			}
+			if (($answer['affair']['state'] ?? '') === ImRstAffairs::STATE_BILLED) {
+				$this->error = 'affair_billed';
+				return null;
+			}
+			// Same checks as i-REST before anything is written: lines of the affair, hours of 0 or more
+			$known = array_map('intval', array_column((array) ($answer['lines'] ?? array()), 'id'));
+			$lines = (array) ($body['lines'] ?? array());
+			foreach ($lines as $line) {
+				if (!in_array((int) ($line['line'] ?? 0), $known, true)) {
+					$this->error = 'invalid_line';
+					return null;
+				}
+				if (isset($line['hours']) && (!is_numeric($line['hours']) || (float) $line['hours'] < 0)) {
+					$this->error = 'invalid_hours';
+					return null;
+				}
+			}
+			if (empty($lines)) {
+				$this->error = 'invalid_line';
+				return null;
+			}
+			// Read and written in one transaction, the row locked: two decisions at once do not lose one another (the
+			// very first write of a third party has no row to lock: a second one at the same time fails on the unique key)
+			$db->begin();
+			$current = ImRstDocument::fetch($db, $decisionsKey, true);
+			$previous = is_array($current) ? json_decode($current['content'], true) : array();
+			$merged = ImRstAffairs::merge(is_array($previous) ? $previous : array(), $affairs, $affairId, $lines, (int) $user->id, (string) $user->login, gmdate(DATE_ATOM, dol_now()));
+			if ($current === -1 || ImRstDocument::save($db, $decisionsKey, (string) json_encode($merged)) < 0) {
+				$db->rollback();
+				$this->error = 'decisions_not_written';
+				return null;
+			}
+			$db->commit();
+
+			return array('affair' => $affairId, 'pending' => true);
+		}
+
+		$this->error = 'invalid_response';
+		return null;
+	}
+
+	/**
 	 * Banks of hours of one contract and the tasks taken from them, as i-REST answers with the parameter "contract".
 	 *
 	 * @param  array<string,mixed> $answer     Banks of hours of a third party
@@ -427,26 +559,38 @@ class ImRstClient
 	 */
 	public function errorMessage($langs)
 	{
+		// Every failure shown to a user is also in the log, to be read without a browser (socle:STD-0004, E8)
+		dol_syslog(__METHOD__.' shown to the user: '.($this->error !== '' ? $this->error : 'unknown').' (mode '.$this->mode.')', LOG_NOTICE);
+
+		return $langs->trans(self::errorKey($this->error));
+	}
+
+	/**
+	 * Key of translation of the message of a code of failure, also used for the refusals of decisions read by i-REST.
+	 *
+	 * @param  string $code Code of failure, see $error; invalid_document for a document of decisions i-REST could not read
+	 * @return string       Key of translation
+	 */
+	public static function errorKey($code)
+	{
 		$keys = array(
 			'not_configured' => 'IM_RST_ErrorNotConfigured',
 			'not_pushed' => 'IM_RST_ErrorNotPushed',
 			'report_not_written' => 'IM_RST_ErrorReportNotWritten',
+			'decisions_not_written' => 'IM_RST_ErrorDecisionsNotWritten',
 			'unauthorized' => 'IM_RST_ErrorUnauthorized',
 			'unsupported_version' => 'IM_RST_ErrorUnsupportedVersion',
 			'not_linked' => 'IM_RST_ErrorNotLinked',
 			'unavailable' => 'IM_RST_ErrorUnavailable',
-			'read_mode_only' => 'IM_RST_ErrorReadModeOnly',
 			'no_workflow' => 'IM_RST_ErrorNoQuoteWorkflow',
 			'no_affair' => 'IM_RST_ErrorNoAffair',
 			'affair_billed' => 'IM_RST_ErrorAffairBilled',
 			'invalid_hours' => 'IM_RST_ErrorInvalidHours',
 			'invalid_line' => 'IM_RST_ErrorInvalidHours',
 			'glpi_unavailable' => 'IM_RST_ErrorGlpiUnavailable',
+			'invalid_document' => 'IM_RST_ErrorDecisionsUnreadable',
 		);
 
-		// Every failure shown to a user is also in the log, to be read without a browser (socle:STD-0004, E8)
-		dol_syslog(__METHOD__.' shown to the user: '.($this->error !== '' ? $this->error : 'unknown').' (mode '.$this->mode.')', LOG_NOTICE);
-
-		return $langs->trans($keys[$this->error] ?? 'IM_RST_ErrorInvalidResponse');
+		return $keys[$code] ?? 'IM_RST_ErrorInvalidResponse';
 	}
 }

@@ -126,11 +126,12 @@ if ($action === 'decide' && $canDecide) {
 		$lines[] = array('line' => (int) $lineId, 'hours' => ($all || $hours === '') ? null : (string) $hours, 'all' => $all);
 	}
 	// The affair is the one of this document, as i-REST knows it, never an id taken from the form
-	$current = $error === '' ? $client->affair($apiType, $object->id) : null;
+	$current = $error === '' ? $client->affair($apiType, $object->id, (int) $object->socid) : null;
 	if ($error !== '') {
 		setEventMessages($langs->trans($error), null, 'errors');
-	} elseif ($current !== null && !empty($lines) && $client->decideOverruns((int) $current['affair']['id'], $lines) !== null) {
-		setEventMessages($langs->trans('IM_RST_OverrunsSaved'), null, 'mesgs');
+	} elseif ($current !== null && !empty($lines) && $client->decideOverruns((int) $current['affair']['id'], $lines, (int) $object->socid) !== null) {
+		// Mode "push": written here, i-REST reads them at its next push or billing run
+		setEventMessages($langs->trans($client->mode() === ImRstClient::MODE_PUSH ? 'IM_RST_OverrunsSavedPush' : 'IM_RST_OverrunsSaved'), null, 'mesgs');
 		header('Location: '.$url);
 		exit;
 	} else {
@@ -164,7 +165,7 @@ if ($action === 'attach' && $canAttach) {
  * View
  */
 
-$answer = $client->affair($apiType, $object->id);
+$answer = $client->affair($apiType, $object->id, (int) $object->socid);
 $affairError = $answer === null ? $client->error : '';
 
 llxHeader('', $langs->trans('IM_RST_Affair'), '', '', 0, 0, '', '', '', 'mod-irest page-affair');
@@ -222,6 +223,12 @@ if ($answer === null && $affairError === 'no_affair') {
 
 	if (!empty($answer['error'])) {
 		print info_admin($langs->trans('IM_RST_ErrorAffairTimeUnread'), 0, 0, 'warning');
+	}
+	// Mode "push" only: decisions written here and not read by i-REST yet, or refused at its last reading
+	if (!empty($answer['decisions_pending'])) {
+		print info_admin($langs->trans('IM_RST_DecisionsPending'), 0, 0, 'info');
+	} elseif (!empty($answer['decisions_refused'])) {
+		print info_admin($langs->trans('IM_RST_DecisionsRefused', $langs->transnoentitiesnoconv(ImRstClient::errorKey((string) $answer['decisions_refused']))), 0, 0, 'warning');
 	}
 
 	$editable = $canDecide && !$billed;

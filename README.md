@@ -14,11 +14,13 @@ shows what i-REST computes and creates what i-REST declares, in one of two modes
 - **Menu Third parties > Banks of hours**: one row by bank of hours of every customer, current banks only or all,
   sorted by customer or by hours left, few or no hours left highlighted; the name of a customer opens its tab. Shown
   to the internal users with the right *See the banks of hours of all the customers*.
-- **Tab "Affair"** of the proposals, orders and invoices (mode read only): the affair of quoted services that i-REST
-  keeps for the document, line by line (planned, spent within the package, overrun, supplements, overrun billed
-  again), with the state of its invoice. With the right *Decide the overruns*, the hours of overrun to bill again are
-  saved in i-REST until the invoice of the affair is validated. A proposal or an order without affair can be attached
-  to a GLPI project of the customer (amendment).
+- **Tab "Affair"** of the proposals, orders and invoices: the affair of quoted services that i-REST keeps for the
+  document, line by line (planned, spent within the package, overrun, supplements, overrun billed again), with the
+  state of its invoice. With the right *Decide the overruns*, the hours of overrun to bill again are saved until the
+  invoice of the affair is validated: in i-REST in mode read; in mode push, in Dolibarr (document
+  `affair-decisions-<third party>`), which i-REST reads at its next push, within 5 minutes, or at its next billing run,
+  the tab saying so until then. A proposal or an order without affair can be attached to a GLPI project of the
+  customer (amendment).
 - **Preparation** (setup of the module): what the workflows of i-REST need in this Dolibarr (extra fields of the
   third parties and contract lines, category of the third parties to sync), with its state; the missing elements are
   created with the rights of the administrator signed in, nothing that exists is changed. While they are created,
@@ -47,6 +49,7 @@ download), and refuses an older one (calls answered `426` in mode read, nothing 
 | 1.2.0 | 1.0.0 or later | read, push, setup at the installation (manifest exported by i-REST) |
 | 1.3.0 | with the routes `/api/v1/quote-projects` | as 1.2.0; tab "Affair" of the quoted services in read only; option `--entity` of the install script |
 | 1.3.1 | as 1.3.0 (API version 1) | as 1.3.0; prerequisites of the surcharges; key generated also with `API_IN_TOKEN_TABLE` |
+| next | with the documents `affairs-<third party>` (irest:ADR-0011) | as 1.3.1; tab "Affair" also in mode push |
 
 Version 1.0.0 was never released. i-REST 1.0.0-rc.1 and 1.0.0-rc.2 have no API for the companion applications.
 

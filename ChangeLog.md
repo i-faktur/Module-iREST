@@ -4,6 +4,18 @@ All notable changes of GLPI for Dolibarr (i-REST). Versions follow [Semantic Ver
 
 ## [Unreleased]
 
+### Added
+- Tab "Affair" in mode push (irest:ADR-0011, irest-dolibarr:SPEC-0005): the affair of the document and the GLPI
+  projects of the third party are read in the document `affairs-<third party>` that i-REST writes; the decisions on the
+  overruns are written in Dolibarr, in the document `affair-decisions-<third party>` (last decision of each line of each
+  open affair, user and date), in one transaction, and i-REST reads it at its next push or billing run. Until then the
+  tab says the decision is saved and taken into account within 5 minutes; a refusal of i-REST (invoice validated, line
+  or hours not valid) is shown with its message. An affair is dropped from the document as soon as i-REST shows it
+  billed. Needs i-REST with the documents of the affairs; with an older i-REST the tab says the data are not written.
+
+### Removed
+- Message "The affairs of quoted services are shown in mode read only" (`IM_RST_ErrorReadModeOnly`).
+
 ### Changed
 - Name shown to the users: *GLPI for Dolibarr (i-REST)*, formerly *iRest for Dolibarr*, and a description that says
   the module shows the hours and affairs of the GLPI tickets computed by i-REST, with no direct connection to GLPI

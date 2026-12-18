@@ -60,6 +60,12 @@ approval.
     (documents written in push mode, and for GLPI for Dolibarr a way back for
     the decisions on the overruns), so it needs a design first: an RFC in the
     irest space, proposed to the decision-maker before any code
+  - Done 2026-12-18: irest:RFC-0004 and irest:ADR-0011 signed,
+    irest-dolibarr:SPEC-0005 signed; i-REST writes the documents (`424cdf9`);
+    this module reads them and writes `affair-decisions-<third party>`
+    (`class/imrstaffairs.class.php`, unit tests). Remaining: release 1.4.0
+    (on approval), trials R-044 to R-048 of irest-dolibarr:REF-0002 in
+    DoliDev, mark the push part of SPEC-0005 done (decision-maker)
 - [ ] [P2] (decision-maker) Multicompany compliance (local:STD-0004, R6),
       review of 2026-12-16 in `.claude/notes/2026-12-16-bilan-multisociete.md`:
       mostly compliant, the `IM_RST_*` settings are per entity. E1 (option
