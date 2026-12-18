@@ -168,6 +168,10 @@ in the hub list `REMONTEES.md` when it appears (local:STD-0008).
   Translation values in `langs/en_US`, `langs/fr_FR` and `langs/de_DE` are
   in their own language. The hub corpus stays in French; exchanges with the
   agent stay in French.
+- **Languages of the project**: no "Languages:" line, so the default set of
+  local:STD-0002, G3 applies, brick by brick; French is the source language.
+  The module's translation files (`langs/`) cover that set, without
+  hard-coded label (local:STD-0003, D9).
 - Targets: Dolibarr 23 and 24 (`need_dolibarr_version` 23; check the 24
   sources before a delivery), PHP 8.1 or later; depends on the modules Third
   parties, Contracts and API REST.
