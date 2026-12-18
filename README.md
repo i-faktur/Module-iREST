@@ -49,7 +49,7 @@ download), and refuses an older one (calls answered `426` in mode read, nothing 
 | 1.2.0 | 1.0.0 or later | read, push, setup at the installation (manifest exported by i-REST) |
 | 1.3.0 | with the routes `/api/v1/quote-projects` | as 1.2.0; tab "Affair" of the quoted services in read only; option `--entity` of the install script |
 | 1.3.1 | as 1.3.0 (API version 1) | as 1.3.0; prerequisites of the surcharges; key generated also with `API_IN_TOKEN_TABLE` |
-| next | with the documents `affairs-<third party>` (irest:ADR-0011) | as 1.3.1; tab "Affair" also in mode push |
+| 1.4.0 | with the documents `affairs-<third party>` (irest:ADR-0011) | as 1.3.1; tab "Affair" also in mode push |
 
 Version 1.0.0 was never released. i-REST 1.0.0-rc.1 and 1.0.0-rc.2 have no API for the companion applications.
 

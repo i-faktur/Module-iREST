@@ -47,7 +47,7 @@ class ImRstClient
 	const SUPPORTED_API_VERSIONS = array(1);
 
 	/** Version of the module, sent to i-REST. */
-	const MODULE_VERSION = '1.3.2';
+	const MODULE_VERSION = '1.4.0';
 
 	/** Mode "read": the module calls the API of i-REST. */
 	const MODE_READ = 'read';

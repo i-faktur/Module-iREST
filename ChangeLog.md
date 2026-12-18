@@ -4,6 +4,8 @@ All notable changes of GLPI for Dolibarr (i-REST). Versions follow [Semantic Ver
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-18
+
 ### Added
 - Tab "Affair" in mode push (irest:ADR-0011, irest-dolibarr:SPEC-0005): the affair of the document and the GLPI
   projects of the third party are read in the document `affairs-<third party>` that i-REST writes; the decisions on the
