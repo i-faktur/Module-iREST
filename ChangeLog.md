@@ -2,6 +2,13 @@
 
 All notable changes of iRest for Dolibarr. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- Page "Preparation": the extra fields of the products declared by i-REST for the catalogue of the website
+  (`irest_exclusive_group`, `irest_min_users`, irest:SPEC-0012 1.1.1) were shown as "… of IM_RST_Element_product":
+  the name of the products is now translated in French, English and German.
+
 ## [1.3.2] - 2026-12-17
 
 ### Added

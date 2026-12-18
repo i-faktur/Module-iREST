@@ -74,6 +74,7 @@ IM_RST_ExtraFieldOf=Champ supplémentaire %s des %s
 IM_RST_Element_societe=tiers
 IM_RST_Element_contratdet=lignes de contrat
 IM_RST_Element_categorie=catégories
+IM_RST_Element_product=produits
 IM_RST_Element_propal=propositions commerciales
 IM_RST_Element_commande=commandes
 IM_RST_TypeIs=Type %s au lieu de %s

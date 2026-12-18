@@ -74,6 +74,7 @@ IM_RST_ExtraFieldOf=Zusatzfeld %s der %s
 IM_RST_Element_societe=Geschäftspartner
 IM_RST_Element_contratdet=Vertragszeilen
 IM_RST_Element_categorie=Kategorien
+IM_RST_Element_product=Produkte
 IM_RST_Element_propal=Angebote
 IM_RST_Element_commande=Aufträge
 IM_RST_TypeIs=Typ %s statt %s

@@ -74,6 +74,7 @@ IM_RST_ExtraFieldOf=Extra field %s of the %s
 IM_RST_Element_societe=third parties
 IM_RST_Element_contratdet=contract lines
 IM_RST_Element_categorie=categories
+IM_RST_Element_product=products
 IM_RST_Element_propal=proposals
 IM_RST_Element_commande=orders
 IM_RST_TypeIs=Type %s instead of %s
