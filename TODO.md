@@ -56,6 +56,10 @@ approval.
       Decided on 2026-12-16: wait for a need, no customer in push mode
       uses the quoted services yet (J-015)
   - Decision-maker's answer (2026-12-18, hub dashboard): yes, go ahead
+  - Next step, 2026-12-18: this changes the contract with i-REST on both sides
+    (documents written in push mode, and for GLPI for Dolibarr a way back for
+    the decisions on the overruns), so it needs a design first: an RFC in the
+    irest space, proposed to the decision-maker before any code
 - [ ] [P2] (decision-maker) Multicompany compliance (local:STD-0004, R6),
       review of 2026-12-16 in `.claude/notes/2026-12-16-bilan-multisociete.md`:
       mostly compliant, the `IM_RST_*` settings are per entity. E1 (option
@@ -67,6 +71,13 @@ approval.
       with `--entity` (R-013, as the user of the site); E2, API user in
       `MULTICOMPANY_TRANSVERSE_MODE` (R-014), not tested yet.
   - Decision-maker's answer (2026-12-18, hub dashboard): yes, go ahead
+  - State on 2026-12-18: R-013 and R-014 are in the test plan (ENT-03,
+    ENT-04). R-013 is run by the decision-maker on im-dev, as the user of the
+    site: `sudo -u http php84 custom/irest/scripts/irest_install.php
+    --entity=2 --format=json` from `/volume1/web/DoliDev/htdocs`. R-014 needs
+    DoliDev in the transverse mode of Multicompany, a setting shared with the
+    other sessions that test on DoliDev: to run in a slot given by the
+    decision-maker
 - [x] [P2] Check the module against the Dolibarr 24 sources before a
       delivery (`need_dolibarr_version` 23, targets 23 and 24). Done on
       2026-12-16: the step `phpstan` of the gate analyses the module
