@@ -189,6 +189,15 @@ in the hub list `REMONTEES.md` when it appears (local:STD-0008).
   irest-dolibarr:REF-0002, test data irest-dolibarr:REF-0003; no test plan
   yet. A trial still to do goes to the register and blocks neither a commit
   nor the next step (local:STD-0002, G8).
+- Feature sheets: activated on 2026-12-20 (local:STD-0012, F2), on the
+  request of the decision-maker ("activate, for all active projects, the
+  documentation and the test data", 2026-12-20); sheets
+  irest-dolibarr:REF-0004, one per feature of `dolibarr/irest`, user
+  documentation irest-dolibarr:REF-0005 (taken over from the site). Every
+  user-visible change adds a proposed notice to the sheet of its feature, no
+  longer an entry to `.claude/notes/documentation-utilisateur.md`, whose
+  open entries were taken over as notices on 2026-12-20 (local:STD-0014,
+  RD2; local:STD-0012, F7).
 
 ## 12. Known pitfalls
 
