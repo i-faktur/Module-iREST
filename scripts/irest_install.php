@@ -45,8 +45,8 @@ if (!is_file($root.'/master.inc.php')) {
 	exit(1);
 }
 
-$usage = "Usage: irest_install.php [--entity=N] [--write|--read-only] [--generate-token] [--irest-url=URL --irest-key=KEY] [--format=text|json]\n";
-$options = getopt('', array('entity:', 'write', 'read-only', 'generate-token', 'irest-url:', 'irest-key:', 'format:'));
+$usage = "Usage: irest_install.php [--entity=N] [--write|--read-only] [--generate-token] [--irest-url=URL --irest-key=KEY] [--services] [--format=text|json]\n";
+$options = getopt('', array('entity:', 'write', 'read-only', 'generate-token', 'irest-url:', 'irest-key:', 'services', 'format:'));
 $entity = (string) ($options['entity'] ?? '1');
 if (!ctype_digit($entity) || (int) $entity < 1) {
 	fwrite(STDERR, $usage);
@@ -59,6 +59,7 @@ require_once $root.'/master.inc.php';
 dol_include_once('/irest/class/imrstclient.class.php');
 dol_include_once('/irest/class/imrstprerequisites.class.php');
 dol_include_once('/irest/class/imrstinstaller.class.php');
+dol_include_once('/irest/class/imrstservices.class.php');
 
 /**
  * @var Conf $conf
@@ -133,6 +134,14 @@ $client = new ImRstClient();
 $output['mode'] = $client->mode();
 $lastWrite = ImRstDocument::lastWrite($db);
 $output['last_push'] = $lastWrite !== null ? dol_print_date($lastWrite, '%Y-%m-%dT%H:%M:%SZ', 'gmt') : null;
+if (isset($options['services'])) {
+	// States of the page "Services"; on option only, since mode "read" calls i-REST
+	$output['services'] = array();
+	foreach ((new ImRstServices($db, $client))->overview($langs->defaultlang) as $row) {
+		$output['services'][$row['code']] = $row['state'];
+	}
+	$output['services_error'] = $client->error !== '' ? $client->error : null;
+}
 
 if ($format === 'json') {
 	echo json_encode($output, JSON_UNESCAPED_SLASHES)."\n";
@@ -142,6 +151,12 @@ if ($format === 'json') {
 	echo str_pad('last_push', 40).($output['last_push'] ?? '-')."\n";
 	foreach ($output['states'] as $code => $status) {
 		echo str_pad($code, 40).$status."\n";
+	}
+	foreach ($output['services'] ?? array() as $code => $state) {
+		echo str_pad('service '.$code, 40).$state."\n";
+	}
+	if (!empty($output['services_error'])) {
+		echo str_pad('services_error', 40).$output['services_error']."\n";
 	}
 	foreach ($output['errors'] as $error) {
 		echo 'Error: '.$error."\n";

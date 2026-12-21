@@ -1,8 +1,21 @@
 # Changelog
 
-All notable changes of GLPI for Dolibarr (i-REST). Versions follow [Semantic Versioning](https://semver.org/).
+All notable changes of i-REST for Dolibarr. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+### Added
+- Page "Services" of the setup (irest:RFC-0006, lot 1): the services of i-REST used by the enabled modules of this
+  Dolibarr, their state, last run and last call, in both modes, and a button that asks the administrator of i-REST for
+  a service. A module declares its services with `'irest' => array('contract' => 1, 'services' => array(…))` in its
+  `module_parts`. In mode push, i-REST writes the document `services` and reads the requests in `service-requests`.
+  Needs an i-REST with the services; with an older one the page says so. The console gives the same states with
+  `irest_install.php --services`.
+- Page "Services" declared to i-Context in `knowledge/screens.json`, so that its help opens in the panel.
+
+### Changed
+- Name shown to the users: *i-REST for Dolibarr*, formerly *GLPI for Dolibarr (i-REST)* (irest:RFC-0006, choice 7). The
+  technical names do not change: folder `irest`, number 407006, constants, tables, rights and archive.
 
 ## [1.4.0] - 2026-12-18
 

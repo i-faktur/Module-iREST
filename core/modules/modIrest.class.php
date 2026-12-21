@@ -18,13 +18,13 @@
 /**
  * \file    core/modules/modIrest.class.php
  * \ingroup irest
- * \brief   Descriptor of the module GLPI for Dolibarr (i-REST), companion of the i-REST application.
+ * \brief   Descriptor of the module i-REST for Dolibarr, companion of the i-REST application.
  */
 
 include_once DOL_DOCUMENT_ROOT.'/core/modules/DolibarrModules.class.php';
 
 /**
- * Descriptor of the module GLPI for Dolibarr (i-REST), number 407006, prefix IM_RST: tab "Banks of hours" of the third
+ * Descriptor of the module i-REST for Dolibarr, number 407006, prefix IM_RST: tab "Banks of hours" of the third
  * parties and contracts, filled from the API of i-REST (mode "read") or from the documents i-REST writes through the
  * API of the module (mode "push"), and preparation of Dolibarr for the workflows of i-REST. The module computes
  * nothing: what it shows and what it creates comes from i-REST.
@@ -70,6 +70,9 @@ class modIrest extends DolibarrModules
 			// Registers the module with i-Context (i-context:RFC-0001, P1; local:STD-0003, D15): its component and its
 			// relations are read in knowledge/screens.json; passive, no dependency either way
 			'icontext' => array('contract' => 1, 'source' => 'imweb'),
+			// Services of i-REST this module uses, shown on its page "Services" (irest:RFC-0006, P1): any module declares
+			// its own the same way, passive, no dependency either way
+			'irest' => array('contract' => 1, 'services' => array('ticket_billing', 'entity_sync', 'quote_projects')),
 		);
 
 		$this->dirs = array();

@@ -49,6 +49,12 @@ class ImRstDocument
 	/** Start of the key of the decisions on the overruns of a third party, written by the module, followed by its id. */
 	const AFFAIR_DECISIONS_PREFIX = 'affair-decisions-';
 
+	/** State of the services of i-REST for this Dolibarr, written by i-REST. */
+	const SERVICES = 'services';
+
+	/** Last request of each service, written by the module and read back by i-REST. */
+	const SERVICE_REQUESTS = 'service-requests';
+
 	/** Name and version of the module, given to i-REST (never stored: answered by the API from the module itself). */
 	const COMPANION = 'companion';
 
@@ -157,7 +163,8 @@ class ImRstDocument
 	}
 
 	/**
-	 * Date of the last document written by i-REST in the current entity (the report of the module left out).
+	 * Date of the last document written by i-REST in the current entity (the report and the requests of services of the
+	 * module left out).
 	 *
 	 * @param  DoliDB $db Database handler
 	 * @return int|null   GMT timestamp, null when i-REST has written nothing
@@ -167,7 +174,7 @@ class ImRstDocument
 		global $conf;
 
 		$sql = "SELECT MAX(tms) as last_write FROM ".MAIN_DB_PREFIX."irest_document";
-		$sql .= " WHERE entity = ".((int) $conf->entity)." AND doc_key <> '".$db->escape(self::PREREQUISITES_REPORT)."'";
+		$sql .= " WHERE entity = ".((int) $conf->entity)." AND doc_key NOT IN ('".$db->escape(self::PREREQUISITES_REPORT)."', '".$db->escape(self::SERVICE_REQUESTS)."')";
 		$resql = $db->query($sql);
 		if (!$resql) {
 			return null;

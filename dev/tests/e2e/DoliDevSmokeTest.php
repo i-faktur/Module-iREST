@@ -97,7 +97,7 @@ class DoliDevSmokeTest extends TestCase
 	 */
 	public function testPagesAreDeployed()
 	{
-		foreach (array('admin/setup.php', 'admin/install.php', 'admin/prerequisites.php', 'hoursbanks.php', 'overview.php', 'affair.php') as $page) {
+		foreach (array('admin/setup.php', 'admin/install.php', 'admin/prerequisites.php', 'admin/services.php', 'hoursbanks.php', 'overview.php', 'affair.php') as $page) {
 			$this->assertSame(200, $this->request('GET', '/custom/irest/'.$page)['code'], $page);
 		}
 	}

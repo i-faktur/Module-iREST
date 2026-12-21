@@ -99,7 +99,7 @@ class OperabilityTest extends TestCase
 	{
 		$source = im_rst_test_source('class/imrstclient.class.php');
 		preg_match_all('/\$this->error = ([^;]+);/', $source, $assignments);
-		$codes = ImRstClient::AFFAIR_ERRORS;
+		$codes = array_merge(ImRstClient::AFFAIR_ERRORS, ImRstClient::SERVICE_ERRORS);
 		foreach ($assignments[1] as $value) {
 			// Codes written as literals, not the indexes of an answer such as $answer['error']
 			preg_match_all("/(?<!\\[)'([a-z_]+)'/", $value, $literals);
@@ -127,5 +127,23 @@ class OperabilityTest extends TestCase
 			}
 		}
 		$this->assertContains('dol_syslog', $calls, 'errorMessage() no longer writes the failure to the log');
+	}
+
+	/**
+	 * Each state of a service that i-REST or the module gives has a badge, translated, and the console gives it too.
+	 *
+	 * @return void
+	 */
+	public function testStatesOfTheServices()
+	{
+		$this->assertSame(1, preg_match('/function im_rst_service_badge\(.*?\n}\n/s', im_rst_test_source('lib/irest.lib.php'), $function));
+		preg_match_all("/'([a-z_]+)' => array\('(IM_RST_[A-Za-z]+)'/", $function[0], $badges);
+		$states = array_merge(ImRstServices::REQUESTABLE, array('requested', 'to_activate', 'in_service', ImRstServices::STATE_SENT, ImRstServices::STATE_UNKNOWN));
+		sort($states);
+		$shown = $badges[1];
+		sort($shown);
+		$this->assertSame($states, $shown);
+		$this->assertSame(array(), array_diff($badges[2], im_rst_test_lang_keys('en_US')));
+		$this->assertStringContainsString("\$output['services'][\$row['code']] = \$row['state'];", im_rst_test_source('scripts/irest_install.php'));
 	}
 }

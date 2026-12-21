@@ -18,7 +18,7 @@
 /**
  * \file    lib/irest.lib.php
  * \ingroup irest
- * \brief   Functions of the module GLPI for Dolibarr (i-REST).
+ * \brief   Functions of the module i-REST for Dolibarr.
  */
 
 /**
@@ -39,6 +39,10 @@ function im_rst_admin_prepare_head()
 	$head[$h][0] = dol_buildpath('/irest/admin/prerequisites.php', 1);
 	$head[$h][1] = $langs->trans('IM_RST_Preparation');
 	$head[$h][2] = 'prerequisites';
+	$h++;
+	$head[$h][0] = dol_buildpath('/irest/admin/services.php', 1);
+	$head[$h][1] = $langs->trans('IM_RST_Services');
+	$head[$h][2] = 'services';
 	$h++;
 	$head[$h][0] = dol_buildpath('/irest/admin/install.php', 1);
 	$head[$h][1] = $langs->trans('IM_RST_Installation');
@@ -79,4 +83,61 @@ function im_rst_format_balance($bank, $langs)
 	}
 
 	return '<strong>'.im_rst_format_hours($bank['balance']).'</strong>';
+}
+
+/**
+ * Badge of the state of a service of i-REST (page "Services").
+ *
+ * @param  string    $state State given by i-REST or by ImRstServices
+ * @param  Translate $langs Translations
+ * @return string           HTML
+ */
+function im_rst_service_badge($state, $langs)
+{
+	$badges = array(
+		'available' => array('IM_RST_ServiceAvailable', 'secondary'),
+		'requested' => array('IM_RST_ServiceWaiting', 'warning'),
+		'sent' => array('IM_RST_ServiceSent', 'warning'),
+		'refused' => array('IM_RST_ServiceRefused', 'danger'),
+		'to_activate' => array('IM_RST_ServiceToActivate', 'warning'),
+		'in_service' => array('IM_RST_ServiceInService', 'success'),
+		'unknown' => array('IM_RST_ServiceStateUnknown', 'secondary'),
+	);
+	$badge = $badges[$state] ?? $badges['unknown'];
+
+	return dolGetBadge($langs->trans($badge[0]), '', $badge[1]);
+}
+
+/**
+ * Badge of the result of the last run of a workflow of i-REST.
+ *
+ * @param  string    $status    Status given by i-REST
+ * @param  Translate $langs     Translations
+ * @param  int       $anomalies Number of anomalies of the run
+ * @return string               HTML
+ */
+function im_rst_run_badge($status, $langs, $anomalies = 0)
+{
+	$badges = array(
+		'running' => array('IM_RST_ServiceRunning', 'secondary'),
+		'succeeded' => array('IM_RST_ServiceRunOk', 'success'),
+		'anomalies' => array('IM_RST_ServiceRunAnomalies', 'warning'),
+		'failed' => array('IM_RST_ServiceRunFailed', 'danger'),
+	);
+	$badge = $badges[$status] ?? array('IM_RST_ServiceStateUnknown', 'secondary');
+
+	return dolGetBadge($langs->trans($badge[0]).($anomalies > 0 ? ' ('.((int) $anomalies).')' : ''), '', $badge[1]);
+}
+
+/**
+ * Date given by i-REST (ISO 8601) in the format and time zone of the user, '' when there is none.
+ *
+ * @param  string $date Date
+ * @return string
+ */
+function im_rst_format_date($date)
+{
+	$time = $date !== '' ? strtotime($date) : false;
+
+	return $time === false ? '' : (string) dol_print_date($time, 'dayhour', 'tzuserrel');
 }
