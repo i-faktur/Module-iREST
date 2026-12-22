@@ -45,7 +45,8 @@ All notable changes of the module i-REST (formerly "GLPI for Dolibarr (i-REST)")
   - data set for iDemo (`class/imrstdemo.class.php`, declared in `module_parts['imdemo']`): no object; at the start of
     a demonstration, the connection of this Dolibarr is suspended and the connection of each service whose module
     declares the contract 2 goes to the simulation; a module in contract 1 keeps driving its own; a session already
-    open is kept, and only the sessions opened by the demonstration are closed at its end.
+    open is kept, and only the sessions opened by the demonstration are closed at its end. The connection "product
+    sheets" is left as it is: its key has no right on the sandbox, and i-Catalog keeps finding sheets.
 
 ### Changed
 - Display name of the module: **i-REST** (was "GLPI for Dolibarr (i-REST)"), the same in French, English and German, in

@@ -175,6 +175,29 @@ class ImRstDemoTest extends TestCase
 	}
 
 	/**
+	 * The connection "product sheets" is left as it is, even when its module declares the contract 2: i-Catalog keeps
+	 * finding sheets during a demonstration.
+	 *
+	 * @return void
+	 */
+	public function testTheConnectionOfProductSheetsIsLeftAsItIs()
+	{
+		global $conf;
+
+		$conf->modules['icatalog'] = 'icatalog';
+		$conf->modules_parts['irest']['icatalog'] = array('contract' => 2, 'services' => array('product_sheets' => array('contract' => 2)));
+		$conf->global->IM_RST_PRODUCT_SHEETS_KEY = 'k-sheets';
+		$this->answers['k-dolibarr GET /api/v1/services']['body']['services'][] = array('code' => 'product_sheets', 'module' => 'icatalog', 'state' => 'in_service', 'operations' => array(), 'connection' => array('type' => 'product_sheets', 'role' => 'attached', 'sandbox' => 'inactive'));
+		$demo = $this->demo();
+
+		$this->assertNotContains('product_sheets', $demo->relayedTypes());
+		$this->assertSame(1, $demo->onDemoStart());
+		$this->assertSame(array('dolibarr' => 'suspension', 'urssaf' => 'simulation'), ImRstDemo::opened());
+		$this->assertSame(array(), preg_grep('/^k-sheets /', $this->sent));
+		unset($conf->global->IM_RST_PRODUCT_SHEETS_KEY);
+	}
+
+	/**
 	 * A session already open is kept, and is not closed at the end; resumed, the simulated state is not purged.
 	 *
 	 * @return void

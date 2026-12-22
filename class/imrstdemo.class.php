@@ -47,6 +47,10 @@ class ImRstDemo
 	/** Label of the sessions in i-REST. */
 	const LABEL = 'iDemo';
 
+	/** @var array<int,string> Types of connection a demonstration leaves as they are: the lookup of product sheets only
+	 *                         reads public sheets, its key has no right on the sandbox (decision of 2026-12-22) */
+	const UNTOUCHED = array('product_sheets');
+
 	/**
 	 * @var string Error message of the last call, '' when none
 	 */
@@ -140,7 +144,7 @@ class ImRstDemo
 
 	/**
 	 * Connections of the entity whose sandbox the companion drives, by type: this Dolibarr, and those that serve a
-	 * service whose module declares the contract 2.
+	 * service whose module declares the contract 2, except the types left as they are (UNTOUCHED).
 	 *
 	 * @return array<int,string> Types of connection
 	 */
@@ -152,7 +156,7 @@ class ImRstDemo
 		foreach ((array) ($offer['services'] ?? array()) as $service) {
 			$type = is_array($service) && is_array($service['connection'] ?? null) ? (string) ($service['connection']['type'] ?? '') : '';
 			$code = is_array($service) ? (string) ($service['code'] ?? '') : '';
-			if ($type === '' || in_array($type, $types, true)) {
+			if ($type === '' || in_array($type, $types, true) || in_array($type, self::UNTOUCHED, true)) {
 				continue;
 			}
 			foreach (array_keys($declared['contracts'][$code] ?? array()) as $module) {
