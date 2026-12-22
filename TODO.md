@@ -93,6 +93,16 @@ approval.
 - [ ] [P2] (decision-maker) Submodule of `Dolibarr-i-faktur` (SellYourSaas
       instances): to decide when the package is made (local:FLOW-0001)
   - Decision-maker's answer (2026-12-18, hub dashboard): postponed
+- [ ] [P2] (later version) irest:ADR-0014, point 8 and step 6: remove from
+      the database of each entity the former constants of iAvance and
+      i-Catalog (`IM_AVI_API_URL`, `IM_AVI_API_KEY`, `IM_CAT_API_URL`,
+      `IM_CAT_API_KEY`, and `IM_AVI_SANDBOX`, `IM_CAT_SANDBOX`), in a
+      version after the one that relays the modules. The companion removes
+      them itself, entity by entity, only after a checked import (key
+      checked by `GET status`, same address of i-REST); nothing to code
+      before. Decided on 2026-12-22 (decision-maker, "Oui, plus tard",
+      relayed by the piloting session): the constants stay in the database
+      until then
 - [x] [P3] Report the entries of `.claude/notes/documentation-utilisateur.md`
       into the user documentation, on the decision-maker's request
       (local:STD-0002, G9). Done on 2026-12-17: the nine entries, in
