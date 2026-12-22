@@ -1,5 +1,5 @@
 # Copyright (C) 2026 I-Motion SARL
-# GLPI for Dolibarr (i-REST), GPL-3.0-or-later
+# i-REST, GPL-3.0-or-later
 #
 # Keys of the module: prefix IM_RST_ (charter of I-Motion), except the names of the module imposed by Dolibarr
 
@@ -164,3 +164,39 @@ IM_RST_ErrorGlpiUnavailable=i-REST kann GLPI im Moment nicht lesen. Versuchen Si
 IM_RST_ErrorAffairTimeUnread=i-REST konnte die in GLPI aufgewendete Zeit nicht lesen: nur die geplante Zeit wird angegeben.
 IM_RST_ErrorGlpiProjectFieldMissing=Das Zusatzfeld „GLPI-Projekt“ existiert noch nicht: legen Sie es über die Voraussetzungen des Moduls an.
 IM_RST_ErrorChooseProject=Wählen Sie ein GLPI-Projekt.
+IM_RST_Services=Dienste
+IM_RST_ServicesHelp=Die Dienste von i-REST, die die Module dieses Dolibarr nutzen. Eine Anfrage öffnet nichts: Der Administrator von i-REST nimmt sie an oder lehnt sie ab. Hier wird kein Schlüssel angezeigt. Letzter Lauf: beim sofortigen Vorschuss die tägliche Prüfung. Letzter Aufruf: auf die Stunde genau.
+IM_RST_ServicesConnection=Verbindung dieses Dolibarr in i-REST:
+IM_RST_ServicesAsOf=Von i-REST am %s gegebener Zustand.
+IM_RST_OpenInIrest=In i-REST öffnen
+IM_RST_DeclarationsIgnored=Nicht lesbare, übergangene Dienstdeklaration für: %s
+IM_RST_Service=Dienst
+IM_RST_ServiceConnection=Mit
+IM_RST_ServiceLastRun=Letzter Lauf
+IM_RST_ServiceLastCall=Letzter Aufruf des Moduls
+IM_RST_ServiceAsk=Anfragen
+IM_RST_ServiceRequested=Anfrage in i-REST gespeichert: Der Administrator muss sie annehmen.
+IM_RST_ServiceRequestedPush=Anfrage in Dolibarr gespeichert: i-REST liest sie innerhalb von 5 Minuten.
+IM_RST_ServiceModuleDisabled=Modul in diesem Dolibarr deaktiviert, Dienst in i-REST noch vorhanden
+IM_RST_ServiceModuleUndeclared=Das Modul deklariert diesen Dienst nicht: Aktualisieren Sie es, dann deaktivieren und reaktivieren Sie es
+IM_RST_ServiceReason=Grund: %s
+IM_RST_ServiceMissing=Fehlende Voraussetzungen: %s
+IM_RST_ServiceNotConnected=Verbindung in i-REST nicht getestet oder fehlerhaft
+IM_RST_ServiceDemonstration=Vorführung läuft
+IM_RST_ServiceAvailable=Verfügbar
+IM_RST_ServiceWaiting=Angefragt
+IM_RST_ServiceSent=Angefragt, von i-REST noch nicht gelesen
+IM_RST_ServiceRefused=Abgelehnt
+IM_RST_ServiceToActivate=In i-REST zu aktivieren
+IM_RST_ServiceInService=In Betrieb
+IM_RST_ServiceStateUnknown=Zustand unbekannt
+IM_RST_ServiceRunning=Läuft
+IM_RST_ServiceRunOk=Erfolgreich
+IM_RST_ServiceRunAnomalies=Mit Anomalien
+IM_RST_ServiceRunFailed=Fehlgeschlagen
+IM_RST_ErrorServicesUnknown=Diese Version von i-REST liefert den Zustand der Dienste noch nicht.
+IM_RST_ErrorRequestNotWritten=Die Anfrage konnte nicht in Dolibarr gespeichert werden: siehe Protokoll.
+IM_RST_ErrorNotRequestable=Dieser Dienst kann nicht angefragt werden: Er ist bereits angefragt oder vorhanden.
+IM_RST_ErrorOutdatedRequest=i-REST hat bereits eine neuere Anfrage für diesen Dienst erhalten: Prüfen Sie die Uhr dieses Servers.
+IM_RST_ErrorDemonstrationOpen=In i-REST läuft eine Vorführung auf diesem Dolibarr: Dienste können nach ihrem Ende wieder angefragt werden.
+IM_RST_ErrorInvalidRequest=i-REST konnte diese Anfrage nicht lesen.

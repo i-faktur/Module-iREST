@@ -58,6 +58,7 @@ $conf->syslog = new stdClass();
 require_once DOL_DOCUMENT_ROOT.'/core/lib/functions.lib.php';
 require_once IM_RST_TEST_ROOT.'/class/imrstdocument.class.php';
 require_once IM_RST_TEST_ROOT.'/class/imrstclient.class.php';
+require_once IM_RST_TEST_ROOT.'/class/imrstservices.class.php';
 require_once IM_RST_TEST_ROOT.'/class/imrstprerequisites.class.php';
 require_once IM_RST_TEST_ROOT.'/class/imrstinstaller.class.php';
 

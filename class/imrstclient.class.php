@@ -26,6 +26,7 @@ require_once DOL_DOCUMENT_ROOT.'/core/lib/geturl.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/lib/security.lib.php';
 dol_include_once('/irest/class/imrstdocument.class.php');
 dol_include_once('/irest/class/imrstaffairs.class.php');
+dol_include_once('/irest/class/imrstservices.class.php');
 
 /**
  * Data of i-REST for the pages of the module, in the mode of the setup (constant IM_RST_MODE). Mode "read" (by
@@ -34,8 +35,9 @@ dol_include_once('/irest/class/imrstaffairs.class.php');
  * decisions on the overruns of the affairs written there for i-REST (ImRstAffairs): Dolibarr never calls i-REST.
  * Failures are kept as a short code in $error (not_configured, not_pushed, report_not_written, decisions_not_written,
  * unauthorized, unsupported_version, not_linked, unavailable, invalid_response, and the codes of the routes of the
- * quoted services: no_workflow, no_affair, affair_billed, invalid_hours, invalid_line, glpi_unavailable); their detail
- * goes to the Dolibarr log, never the key.
+ * quoted services: no_workflow, no_affair, affair_billed, invalid_hours, invalid_line, glpi_unavailable; of the services:
+ * services_unknown, request_not_written, not_requestable, outdated_request, demonstration_open, invalid_request); their
+ * detail goes to the Dolibarr log, never the key.
  */
 class ImRstClient
 {
@@ -57,6 +59,9 @@ class ImRstClient
 
 	/** Error codes of the routes of the quoted services kept as they are in $error. */
 	const AFFAIR_ERRORS = array('no_workflow', 'no_affair', 'affair_billed', 'invalid_hours', 'invalid_line', 'glpi_unavailable');
+
+	/** Error codes of the routes of the services kept as they are in $error. */
+	const SERVICE_ERRORS = array('not_requestable', 'outdated_request', 'demonstration_open', 'invalid_request');
 
 	/** Time-out of a call by default, in seconds. */
 	const DEFAULT_TIMEOUT = 10;
@@ -245,6 +250,27 @@ class ImRstClient
 	}
 
 	/**
+	 * State of the services of i-REST for this Dolibarr.
+	 *
+	 * @return array<string,mixed>|null Answer, null on failure (see $error; services_unknown with an older i-REST)
+	 */
+	public function services()
+	{
+		return $this->call('GET', 'services');
+	}
+
+	/**
+	 * Asks for a service. In mode "push", the request is written in Dolibarr and i-REST reads it at its next push.
+	 *
+	 * @param  array{id:string,service:string,module_version:string|null,user:string,date:string} $request Request
+	 * @return bool Whether the request is recorded
+	 */
+	public function requestService($request)
+	{
+		return $this->call('POST', 'services/requests', array(), $request) !== null;
+	}
+
+	/**
 	 * GLPI projects of a third party, through its link to a GLPI entity in i-REST.
 	 *
 	 * @param  int $thirdPartyId Id of the third party
@@ -349,9 +375,14 @@ class ImRstClient
 			$this->error = 'not_linked';
 			return null;
 		}
-		if ($code !== 200 && is_array($answer) && in_array($answer['error'] ?? null, self::AFFAIR_ERRORS, true)) {
+		if ($code !== 200 && is_array($answer) && in_array($answer['error'] ?? null, array_merge(self::AFFAIR_ERRORS, self::SERVICE_ERRORS), true)) {
 			dol_syslog(__METHOD__.' '.$method.' '.$path.': HTTP '.$code.' '.$answer['error'], LOG_INFO);
 			$this->error = (string) $answer['error'];
+			return null;
+		}
+		if ($code === 404 && strpos($path, 'services') === 0) {
+			// An i-REST without the services: every other route still answers
+			$this->error = 'services_unknown';
 			return null;
 		}
 		if ($code !== 200 || !is_array($answer)) {
@@ -364,8 +395,8 @@ class ImRstClient
 	}
 
 	/**
-	 * Answer of a call read in the documents written by i-REST (mode "push"); the report of the prerequisites is
-	 * written as a document that i-REST reads back.
+	 * Answer of a call read in the documents written by i-REST (mode "push"); the report of the prerequisites and
+	 * the requests of services are written as documents that i-REST reads back.
 	 *
 	 * @param  string                   $method GET or POST
 	 * @param  string                   $path   Path after /api/v1/
@@ -385,7 +416,21 @@ class ImRstClient
 
 			return array('recorded' => count((array) $body['prerequisites']));
 		}
-		$keys = array('status' => ImRstDocument::STATUS, 'prerequisites' => ImRstDocument::PREREQUISITES, 'hours-banks/overview' => ImRstDocument::HOURS_BANKS_OVERVIEW);
+		if ($method === 'POST' && $path === 'services/requests') {
+			// Read and written in one transaction, the row locked: two requests at once do not lose one another
+			$db->begin();
+			$current = ImRstDocument::fetch($db, ImRstDocument::SERVICE_REQUESTS, true);
+			$merged = ImRstServices::merge(is_array($current) ? json_decode($current['content'], true) : null, (array) $body);
+			if ($current === -1 || ImRstDocument::save($db, ImRstDocument::SERVICE_REQUESTS, (string) json_encode($merged)) < 0) {
+				$db->rollback();
+				$this->error = 'request_not_written';
+				return null;
+			}
+			$db->commit();
+
+			return $merged;
+		}
+		$keys = array('services' => ImRstDocument::SERVICES, 'status' => ImRstDocument::STATUS, 'prerequisites' => ImRstDocument::PREREQUISITES, 'hours-banks/overview' => ImRstDocument::HOURS_BANKS_OVERVIEW);
 		$customer = $path === 'hours-banks';
 		$key = $customer ? ImRstDocument::HOURS_BANKS_PREFIX.((int) ($query['thirdparty'] ?? 0)) : ($keys[$path] ?? '');
 		$document = $key !== '' ? ImRstDocument::fetch($db, $key) : -1;
@@ -396,6 +441,9 @@ class ImRstClient
 		if ($document === null) {
 			// i-REST writes one document per linked third party: none means not linked (or not written yet)
 			$this->error = $customer && ImRstDocument::lastWrite($db) !== null ? 'not_linked' : 'not_pushed';
+			if ($path === 'services' && ImRstDocument::lastWrite($db) !== null) {
+				$this->error = 'services_unknown';
+			}
 			return null;
 		}
 		$answer = json_decode($document['content'], true);
@@ -588,6 +636,12 @@ class ImRstClient
 			'invalid_hours' => 'IM_RST_ErrorInvalidHours',
 			'invalid_line' => 'IM_RST_ErrorInvalidHours',
 			'glpi_unavailable' => 'IM_RST_ErrorGlpiUnavailable',
+			'services_unknown' => 'IM_RST_ErrorServicesUnknown',
+			'request_not_written' => 'IM_RST_ErrorRequestNotWritten',
+			'not_requestable' => 'IM_RST_ErrorNotRequestable',
+			'outdated_request' => 'IM_RST_ErrorOutdatedRequest',
+			'demonstration_open' => 'IM_RST_ErrorDemonstrationOpen',
+			'invalid_request' => 'IM_RST_ErrorInvalidRequest',
 			'invalid_document' => 'IM_RST_ErrorDecisionsUnreadable',
 		);
 

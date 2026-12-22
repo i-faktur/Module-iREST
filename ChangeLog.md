@@ -4,6 +4,15 @@ All notable changes of the module i-REST (formerly "GLPI for Dolibarr (i-REST)")
 
 ## [Unreleased]
 
+### Added
+- Page "Services" of the setup (irest:RFC-0006, lot 1): the services of i-REST used by the enabled modules of this
+  Dolibarr, their state, last run and last call, in both modes, and a button that asks the administrator of i-REST for
+  a service. A module declares its services with `'irest' => array('contract' => 1, 'services' => array(…))` in its
+  `module_parts`. In mode push, i-REST writes the document `services` and reads the requests in `service-requests`.
+  Needs an i-REST with the services; with an older one the page says so. The console gives the same states with
+  `irest_install.php --services`.
+- Page "Services" declared to i-Context in `knowledge/screens.json`, so that its help opens in the panel.
+
 ### Changed
 - Display name of the module: **i-REST** (was "GLPI for Dolibarr (i-REST)"), the same in French, English and German, in
   the list of modules, the setup title and the texts that name it; its description says it is the Dolibarr side of

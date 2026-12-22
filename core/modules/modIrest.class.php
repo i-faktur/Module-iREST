@@ -70,6 +70,9 @@ class modIrest extends DolibarrModules
 			// Registers the module with i-Context (i-context:RFC-0001, P1; local:STD-0003, D15): its component and its
 			// relations are read in knowledge/screens.json; passive, no dependency either way
 			'icontext' => array('contract' => 1, 'source' => 'imweb'),
+			// Services of i-REST this module uses, shown on its page "Services" (irest:RFC-0006, P1): any module declares
+			// its own the same way, passive, no dependency either way
+			'irest' => array('contract' => 1, 'services' => array('ticket_billing', 'entity_sync', 'quote_projects')),
 		);
 
 		$this->dirs = array();

@@ -1,5 +1,5 @@
 # Copyright (C) 2026 I-Motion SARL
-# GLPI for Dolibarr (i-REST), GPL-3.0-or-later
+# i-REST, GPL-3.0-or-later
 #
 # Keys of the module: prefix IM_RST_ (charter of I-Motion), except the names of the module imposed by Dolibarr
 
@@ -164,3 +164,39 @@ IM_RST_ErrorGlpiUnavailable=i-REST ne peut pas lire GLPI pour le moment. Réessa
 IM_RST_ErrorAffairTimeUnread=i-REST n'a pas pu lire le temps passé dans GLPI : seul le temps prévu est donné.
 IM_RST_ErrorGlpiProjectFieldMissing=Le champ supplémentaire « Projet GLPI » n'existe pas encore : créez-le depuis les prérequis du module.
 IM_RST_ErrorChooseProject=Choisissez un projet GLPI.
+IM_RST_Services=Services
+IM_RST_ServicesHelp=Les services d'i-REST que les modules de ce Dolibarr emploient. Demander un service n'ouvre rien : l'administrateur d'i-REST accepte ou refuse la demande. Aucune clé n'est montrée ici. Dernier passage : pour l'avance immédiate, le contrôle quotidien. Dernier appel : à l'heure près.
+IM_RST_ServicesConnection=Connexion de ce Dolibarr dans i-REST :
+IM_RST_ServicesAsOf=État donné par i-REST le %s.
+IM_RST_OpenInIrest=Ouvrir dans i-REST
+IM_RST_DeclarationsIgnored=Déclaration de services illisible, laissée de côté, pour : %s
+IM_RST_Service=Service
+IM_RST_ServiceConnection=Avec
+IM_RST_ServiceLastRun=Dernier passage
+IM_RST_ServiceLastCall=Dernier appel du module
+IM_RST_ServiceAsk=Demander
+IM_RST_ServiceRequested=Demande enregistrée dans i-REST : son administrateur doit l'accepter.
+IM_RST_ServiceRequestedPush=Demande enregistrée dans Dolibarr : i-REST la lit dans 5 minutes au plus.
+IM_RST_ServiceModuleDisabled=Module désactivé dans ce Dolibarr, service encore en place dans i-REST
+IM_RST_ServiceModuleUndeclared=Le module ne déclare pas ce service : mettez-le à jour, puis désactivez-le et réactivez-le
+IM_RST_ServiceReason=Motif : %s
+IM_RST_ServiceMissing=Prérequis manquants : %s
+IM_RST_ServiceNotConnected=Connexion non testée ou en échec dans i-REST
+IM_RST_ServiceDemonstration=Démonstration ouverte
+IM_RST_ServiceAvailable=Disponible
+IM_RST_ServiceWaiting=Demandé
+IM_RST_ServiceSent=Demandé, pas encore lu par i-REST
+IM_RST_ServiceRefused=Refusé
+IM_RST_ServiceToActivate=À activer dans i-REST
+IM_RST_ServiceInService=En service
+IM_RST_ServiceStateUnknown=État inconnu
+IM_RST_ServiceRunning=En cours
+IM_RST_ServiceRunOk=Réussi
+IM_RST_ServiceRunAnomalies=Avec anomalies
+IM_RST_ServiceRunFailed=En échec
+IM_RST_ErrorServicesUnknown=Cette version d'i-REST ne donne pas encore l'état des services.
+IM_RST_ErrorRequestNotWritten=La demande n'a pas pu être enregistrée dans Dolibarr : voir le journal.
+IM_RST_ErrorNotRequestable=Ce service ne peut pas être demandé : il est déjà demandé ou en place.
+IM_RST_ErrorOutdatedRequest=i-REST a déjà reçu une demande plus récente pour ce service : vérifiez l'heure de ce serveur.
+IM_RST_ErrorDemonstrationOpen=Une démonstration est ouverte dans i-REST sur ce Dolibarr : les demandes de service reprennent à sa fin.
+IM_RST_ErrorInvalidRequest=i-REST n'a pas pu lire cette demande.

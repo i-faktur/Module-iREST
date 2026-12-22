@@ -10,5 +10,22 @@
 		"dolibarr/order",
 		"dolibarr/invoice"
 	],
-	"screens": []
+	"screens": [
+		{
+			"screen": "services",
+			"labels": {
+				"fr": "Services d'i-REST",
+				"en": "Services of i-REST",
+				"de": "Dienste von i-REST"
+			},
+			"anchors": [
+				{
+					"versions": {
+						"min": 23
+					},
+					"script": "/irest/admin/services.php"
+				}
+			]
+		}
+	]
 }
