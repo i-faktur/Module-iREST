@@ -439,6 +439,30 @@ class ImRstExchangeTest extends TestCase
 	}
 
 	/**
+	 * Asked for the simulation only (data of a demonstration), a call is refused once the session is closed in i-REST,
+	 * even when the kept offer still says it is open, and also for an operation that does not write.
+	 *
+	 * @return void
+	 */
+	public function testAskedForTheSimulationOnlyNothingIsSentForReal()
+	{
+		$exchange = $this->exchange();
+		$this->answers['GET /api/v1/sandbox'] = self::answer(200, array('state' => 'inactive'));
+		$this->assertNull($exchange->call('iavance', 'immediate_advance', 'customer', array(), array('version' => '1.3.0', 'sandbox_required' => true)));
+		$this->assertSame('sandbox_required', $exchange->error);
+		$this->assertNull($exchange->call('iavance', 'immediate_advance', 'status', null, array('version' => '1.3.0', 'sandbox_required' => true)));
+		$this->assertSame('sandbox_required', $exchange->error);
+		$this->assertSame(array(), array_values(array_filter(array_column($this->sent, 'path'), function ($path) {
+			return strpos($path, '/api/v1/immediate-advance/') === 0;
+		})));
+
+		$this->answers['GET /api/v1/sandbox'] = self::answer(200, array('state' => 'active'));
+		$result = $exchange->call('iavance', 'immediate_advance', 'customer', array(), array('version' => '1.3.0', 'sandbox_required' => true));
+		$this->assertNotNull($result);
+		$this->assertTrue($result['sandbox']);
+	}
+
+	/**
 	 * Without the address or the key of this Dolibarr, the offer is not read and nothing is sent.
 	 *
 	 * @return void

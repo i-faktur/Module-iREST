@@ -78,7 +78,7 @@ class ImRstExchange
 	 * @var string Short code of the last refusal of the façade itself, '' when the last call was sent: not_configured,
 	 *             unavailable, invalid_response, contract_unsupported (of the offer), not_offered, not_in_service,
 	 *             unknown_operation, invalid_module, not_declared, not_assigned, operation_contract, missing_parameter,
-	 *             invalid_parameter, invalid_body, no_key, sandbox_unknown, sandbox_suspended
+	 *             invalid_parameter, invalid_body, no_key, sandbox_unknown, sandbox_suspended, sandbox_required
 	 */
 	public $error = '';
 
@@ -206,7 +206,10 @@ class ImRstExchange
 	 * @param  array<string,mixed>      $options   "params": values of the {names} of the path; "query": parameters of
 	 *                                             the URL; "timeout": seconds, MAX_TIMEOUT at most, the one of the
 	 *                                             setup by default; "version": version of the calling module, the one
-	 *                                             of its last activation by default; "if_none_match": version held
+	 *                                             of its last activation by default; "if_none_match": version held;
+	 *                                             "sandbox_required": true to send only to the simulation (data
+	 *                                             of a demonstration): the mode is read fresh, and the call is
+	 *                                             refused unless a simulation session is open
 	 * @return array{http_code:int,body:mixed,duration:int,sandbox:bool,error:string,message:string}|null
 	 *                                             Answer of i-REST as it is: code (0 when i-REST cannot be reached),
 	 *                                             decoded body, duration in milliseconds, sandbox mode of the call,
@@ -229,7 +232,8 @@ class ImRstExchange
 		// The mode of a writing operation is read fresh: a session closed meanwhile would otherwise let a real
 		// sending be simulated, or a simulated one be refused (irest:ADR-0014, point 12)
 		$sandbox = $target['sandbox'];
-		if ($target['writes']) {
+		$required = !empty($options['sandbox_required']);
+		if ($target['writes'] || $required) {
 			$state = $this->send($target['url'], $target['key'], 'GET', '/api/v1/sandbox', array(), null, $target['headers'], $target['timeout']);
 			$mode = is_array($state['body']) ? ($state['body']['state'] ?? null) : null;
 			if ($state['http_code'] !== 200 || !in_array($mode, self::SANDBOX_STATES, true)) {
@@ -241,6 +245,12 @@ class ImRstExchange
 			// A suspended connection serves nothing (a demonstration is open): nothing that writes is sent
 			if ($mode === 'suspended') {
 				$this->error = 'sandbox_suspended';
+
+				return null;
+			}
+			// Asked for the simulation only: a session closed since the caller checked it is not sent for real
+			if ($required && $mode !== 'active') {
+				$this->error = 'sandbox_required';
 
 				return null;
 			}

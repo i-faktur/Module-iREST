@@ -39,7 +39,9 @@ All notable changes of the module i-REST (formerly "GLPI for Dolibarr (i-REST)")
     checked (metadata servers of the clouds) and used for the connection; the link-local range is refused too;
     bounded time-outs; version of TLS, proxy and check of the certificate as set in Dolibarr. A host of i-REST that
     cannot be resolved now gives "unavailable" (it gave "invalid response"). A value `.` or `..` of a parameter of a
-    path is refused; nothing that writes is sent while the connection is suspended;
+    path is refused; nothing that writes is sent while the connection is suspended; with the option
+    `sandbox_required` (data of a demonstration), a call is sent only while a simulation session is open, read
+    again just before it;
   - on the setup page, the actions need the posted form and its token, and a new address of i-REST needs every saved
     key typed again;
   - data set for iDemo (`class/imrstdemo.class.php`, declared in `module_parts['imdemo']`): no object; at the start of
