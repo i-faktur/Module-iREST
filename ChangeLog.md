@@ -41,14 +41,18 @@ All notable changes of the module i-REST (formerly "GLPI for Dolibarr (i-REST)")
     cannot be resolved now gives "unavailable" (it gave "invalid response"). A value `.` or `..` of a parameter of a
     path is refused; nothing that writes is sent while the connection is suspended; with the option
     `sandbox_required` (data of a demonstration), a call is sent only while a simulation session is open, read
-    again just before it;
+    again just before it; a call the kept offer gives in simulation reads the mode fresh too, so that a session
+    closed meanwhile gives no simulated answer taken for a real one; `sandboxMode()` reads the mode fresh, for what is
+    shown to the user;
   - on the setup page, the actions need the posted form and its token, and a new address of i-REST needs every saved
     key typed again;
   - data set for iDemo (`class/imrstdemo.class.php`, declared in `module_parts['imdemo']`): no object; at the start of
     a demonstration, the connection of this Dolibarr is suspended and the connection of each service whose module
     declares the contract 2 goes to the simulation; a module in contract 1 keeps driving its own; a session already
     open is kept, and only the sessions opened by the demonstration are closed at its end. The connection "product
-    sheets" is left as it is: its key has no right on the sandbox, and i-Catalog keeps finding sheets.
+    sheets" is left as it is: its key has no right on the sandbox, and i-Catalog keeps finding sheets. The start is
+    done whole or not at all: without the offer of i-REST it fails and opens nothing, and when one connection fails
+    it closes again what it opened. Its gestures carry `X-Irest-Relay`.
 
 ### Changed
 - Display name of the module: **i-REST** (was "GLPI for Dolibarr (i-REST)"), the same in French, English and German, in

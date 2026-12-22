@@ -230,20 +230,23 @@ class ImRstExchange
 			return null;
 		}
 		// The mode of a writing operation is read fresh: a session closed meanwhile would otherwise let a real
-		// sending be simulated, or a simulated one be refused (irest:ADR-0014, point 12)
+		// sending be simulated, or a simulated one be refused (irest:ADR-0014, point 12). So is the mode of any call
+		// the kept offer gives in simulation: a session closed meanwhile would otherwise give simulated answers taken
+		// for real ones (a product sheet filling a real product)
 		$sandbox = $target['sandbox'];
 		$required = !empty($options['sandbox_required']);
-		if ($target['writes'] || $required) {
-			$state = $this->send($target['url'], $target['key'], 'GET', '/api/v1/sandbox', array(), null, $target['headers'], $target['timeout']);
-			$mode = is_array($state['body']) ? ($state['body']['state'] ?? null) : null;
-			if ($state['http_code'] !== 200 || !in_array($mode, self::SANDBOX_STATES, true)) {
-				dol_syslog(__METHOD__.' '.$module.' '.$service.' '.$operation.': sandbox mode unknown, HTTP '.$state['http_code'], LOG_WARNING);
+		$writes = $target['writes'] || $required;
+		if ($writes || $sandbox) {
+			$mode = $this->readMode($target);
+			if ($mode === null) {
+				dol_syslog(__METHOD__.' '.$module.' '.$service.' '.$operation.': sandbox mode unknown', LOG_WARNING);
 				$this->error = 'sandbox_unknown';
 
 				return null;
 			}
-			// A suspended connection serves nothing (a demonstration is open): nothing that writes is sent
-			if ($mode === 'suspended') {
+			// A suspended connection serves nothing (a demonstration is open): nothing that writes is sent; it keeps
+			// reading
+			if ($mode === 'suspended' && $writes) {
 				$this->error = 'sandbox_suspended';
 
 				return null;
@@ -282,6 +285,45 @@ class ImRstExchange
 			'error' => $error,
 			'message' => is_array($answer) && is_string($answer['message'] ?? null) ? $answer['message'] : '',
 		);
+	}
+
+	/**
+	 * Mode of the sandbox of the connection that serves an operation, read fresh from i-REST (GET /api/v1/sandbox),
+	 * never in the cached offer: for what is shown to the user about where the sendings go.
+	 *
+	 * @param  string              $module    See call()
+	 * @param  string              $service   See call()
+	 * @param  string              $operation See call()
+	 * @param  array<string,mixed> $options   See call(): "timeout", "version"
+	 * @return string|null                    active, inactive or suspended; null when unknown (see $error)
+	 */
+	public function sandboxMode($module, $service, $operation, $options = array())
+	{
+		$this->error = '';
+		$target = $this->target($module, $service, $operation, $options);
+		if ($target === null) {
+			return null;
+		}
+		$mode = $this->readMode($target);
+		if ($mode === null) {
+			$this->error = 'sandbox_unknown';
+		}
+
+		return $mode;
+	}
+
+	/**
+	 * Reads the mode of the sandbox of the connection of a target from i-REST.
+	 *
+	 * @param  array{url:string,key:string,headers:array<int,string>,timeout:int} $target See target()
+	 * @return string|null One of SANDBOX_STATES, null when i-REST does not give one
+	 */
+	private function readMode($target)
+	{
+		$state = $this->send($target['url'], $target['key'], 'GET', '/api/v1/sandbox', array(), null, $target['headers'], $target['timeout']);
+		$mode = is_array($state['body']) ? ($state['body']['state'] ?? null) : null;
+
+		return $state['http_code'] === 200 && is_string($mode) && in_array($mode, self::SANDBOX_STATES, true) ? $mode : null;
 	}
 
 	/**

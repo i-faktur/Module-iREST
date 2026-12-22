@@ -34,6 +34,9 @@ class ImRstTestConstDb
 	/** @var array<int,array<string,string>> Value by name, by entity */
 	public $constants = array();
 
+	/** @var bool Whether the writings of a constant fail (a database error) */
+	public $failWrites = false;
+
 	/**
 	 * @param  string $text Text
 	 * @return string
@@ -63,6 +66,9 @@ class ImRstTestConstDb
 			return true;
 		}
 		if (preg_match("/^INSERT INTO llx_const\(name, value, type, visible, note, entity\) VALUES \('([^']+)', '([^']*)', '[^']*', \d+, [^,]+, (\d+)\)/", $sql, $match)) {
+			if ($this->failWrites) {
+				return false;
+			}
 			$this->constants[(int) $match[3]][$match[1]] = stripslashes($match[2]);
 
 			return true;
@@ -331,6 +337,36 @@ class ImRstExchangeTest extends TestCase
 	}
 
 	/**
+	 * A call the kept offer gives in simulation reads the mode fresh, even when it does not write: a session closed
+	 * since then is not affirmed, so that no simulated answer is taken for a real one; a suspended connection keeps
+	 * reading.
+	 *
+	 * @return void
+	 */
+	public function testACallInSimulationInTheKeptOfferReadsTheModeFresh()
+	{
+		$this->answers['GET /api/v1/services'] = self::answer(200, array('contract' => 2, 'services' => array(
+			self::service('immediate_advance', 'iavance', 'urssaf', 'active'),
+		)));
+		$exchange = $this->exchange();
+
+		$this->answers['GET /api/v1/sandbox'] = self::answer(200, array('state' => 'inactive'));
+		$answer = $exchange->call('iavance', 'immediate_advance', 'status', null, array('version' => '1.3.0'));
+		$this->assertFalse($answer['sandbox'] ?? null);
+		$last = end($this->sent);
+		$this->assertSame('/api/v1/immediate-advance/status', $last['path']);
+		$this->assertContains('X-Irest-Sandbox: 0', $last['headers']);
+		$this->assertContains('/api/v1/sandbox', array_column($this->sent, 'path'));
+
+		$this->answers['GET /api/v1/sandbox'] = self::answer(200, array('state' => 'suspended'));
+		$this->assertNotNull($exchange->call('iavance', 'immediate_advance', 'status', null, array('version' => '1.3.0')));
+
+		$this->answers['GET /api/v1/sandbox'] = self::answer(0, null);
+		$this->assertNull($exchange->call('iavance', 'immediate_advance', 'status', null, array('version' => '1.3.0')));
+		$this->assertSame('sandbox_unknown', $exchange->error);
+	}
+
+	/**
 	 * When the mode cannot be read before a writing operation, nothing is sent.
 	 *
 	 * @return void
@@ -460,6 +496,27 @@ class ImRstExchangeTest extends TestCase
 		$result = $exchange->call('iavance', 'immediate_advance', 'customer', array(), array('version' => '1.3.0', 'sandbox_required' => true));
 		$this->assertNotNull($result);
 		$this->assertTrue($result['sandbox']);
+	}
+
+	/**
+	 * The mode shown to the user is read fresh from i-REST, not in the kept offer: a session closed in i-REST is seen
+	 * at once; an answer without a known mode gives null.
+	 *
+	 * @return void
+	 */
+	public function testTheModeIsReadFreshForWhatIsShown()
+	{
+		$exchange = $this->exchange();
+		$this->answers['GET /api/v1/sandbox'] = self::answer(200, array('state' => 'active'));
+		$this->assertSame('active', $exchange->sandboxMode('iavance', 'immediate_advance', 'status', array('version' => '1.3.0')));
+
+		$this->answers['GET /api/v1/sandbox'] = self::answer(200, array('state' => 'inactive'));
+		$this->assertSame('inactive', $exchange->sandboxMode('iavance', 'immediate_advance', 'status', array('version' => '1.3.0')));
+		$this->assertSame(2, count(array_keys(array_column($this->sent, 'path'), '/api/v1/sandbox')));
+
+		$this->answers['GET /api/v1/sandbox'] = self::answer(0, null);
+		$this->assertNull($exchange->sandboxMode('iavance', 'immediate_advance', 'status', array('version' => '1.3.0')));
+		$this->assertSame('sandbox_unknown', $exchange->error);
 	}
 
 	/**

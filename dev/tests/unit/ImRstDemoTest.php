@@ -52,6 +52,9 @@ class ImRstDemoTest extends TestCase
 	/** @var array<int,string> Calls received, "key METHOD path" */
 	private $sent = array();
 
+	/** @var array<int,array<int,string>> Headers of each call received */
+	private $headers = array();
+
 	/** @var array<string,array{http_code:int,body:mixed,duration:int}> Answer by "key METHOD path" */
 	private $answers = array();
 
@@ -126,8 +129,9 @@ class ImRstDemoTest extends TestCase
 	private function demo()
 	{
 		$db = new ImRstTestConstDb();
-		$exchange = new ImRstExchange($db, function ($url, $key, $method, $path) {
+		$exchange = new ImRstExchange($db, function ($url, $key, $method, $path, $query = array(), $body = null, $headers = array()) {
 			$this->sent[] = $key.' '.$method.' '.$path;
+			$this->headers[] = $headers;
 
 			return $this->answers[$key.' '.$method.' '.$path] ?? self::answer(404, array('error' => 'not_found'));
 		});
@@ -230,6 +234,80 @@ class ImRstDemoTest extends TestCase
 
 		$this->assertSame(-1, $demo->onDemoEnd());
 		$this->assertSame(array('urssaf' => 'simulation'), ImRstDemo::opened());
+	}
+
+	/**
+	 * Without the offer of i-REST, the entry fails and opens nothing: this Dolibarr is not suspended alone while the
+	 * connection to the URSSAF stays real.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheOfferTheEntryFailsAndOpensNothing()
+	{
+		$this->answers['k-dolibarr GET /api/v1/services'] = self::answer(0, null);
+		$demo = $this->demo();
+
+		$this->assertSame(-1, $demo->onDemoStart());
+		$this->assertNotSame('', $demo->error);
+		$this->assertSame(array(), ImRstDemo::opened());
+		$this->assertSame(array(), array_values(array_filter($this->sent, function ($call) {
+			return strpos($call, ' POST ') !== false;
+		})));
+	}
+
+	/**
+	 * When one connection fails, the sessions opened by the same entry are closed again: nothing is left half done.
+	 *
+	 * @return void
+	 */
+	public function testAnEntryThatFailsHalfWayClosesWhatItOpened()
+	{
+		$this->answers['k-urssaf POST /api/v1/sandbox/activate'] = self::answer(0, null);
+		$demo = $this->demo();
+
+		$this->assertSame(-1, $demo->onDemoStart());
+		$this->assertContains('k-dolibarr POST /api/v1/sandbox/suspend', $this->sent);
+		$this->assertContains('k-dolibarr POST /api/v1/sandbox/resume', $this->sent);
+		$this->assertSame(array(), ImRstDemo::opened());
+	}
+
+	/**
+	 * A session opened but whose record fails is closed again: none is left open without a record.
+	 *
+	 * @return void
+	 */
+	public function testASessionThatCannotBeRecordedIsClosedAgain()
+	{
+		$db = new ImRstTestConstDb();
+		$db->failWrites = true;
+		$exchange = new ImRstExchange($db, function ($url, $key, $method, $path) {
+			$this->sent[] = $key.' '.$method.' '.$path;
+
+			return $this->answers[$key.' '.$method.' '.$path] ?? self::answer(404, array('error' => 'not_found'));
+		});
+		$demo = new ImRstDemo($db, $exchange);
+
+		$this->assertSame(-1, $demo->onDemoStart());
+		$this->assertContains('k-dolibarr POST /api/v1/sandbox/suspend', $this->sent);
+		$this->assertContains('k-dolibarr POST /api/v1/sandbox/resume', $this->sent);
+		$this->assertNotContains('k-urssaf POST /api/v1/sandbox/activate', $this->sent);
+	}
+
+	/**
+	 * The gestures on the sandbox carry the relay, as every call of the companion.
+	 *
+	 * @return void
+	 */
+	public function testTheGesturesCarryTheRelay()
+	{
+		$demo = $this->demo();
+		$this->assertSame(1, $demo->onDemoStart());
+
+		foreach ($this->sent as $i => $call) {
+			if (strpos($call, '/api/v1/sandbox') !== false) {
+				$this->assertContains('X-Irest-Relay: '.ImRstExchange::RELAY_NAME.'/'.ImRstClient::MODULE_VERSION, $this->headers[$i], $call);
+			}
+		}
 	}
 
 	/**

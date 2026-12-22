@@ -146,12 +146,18 @@ class ImRstDemo
 	 * Connections of the entity whose sandbox the companion drives, by type: this Dolibarr, and those that serve a
 	 * service whose module declares the contract 2, except the types left as they are (UNTOUCHED).
 	 *
-	 * @return array<int,string> Types of connection
+	 * @return array<int,string>|null Types of connection, null when the offer of i-REST cannot be read (see $error):
+	 *                                which connections serve the relayed services is then unknown
 	 */
 	public function relayedTypes()
 	{
 		$types = array(ImRstKeyring::DOLIBARR);
 		$offer = $this->exchange->readOffer(true);
+		if ($offer === null) {
+			$this->error = 'offer: '.$this->exchange->error;
+
+			return null;
+		}
 		$declared = ImRstServices::declarations();
 		foreach ((array) ($offer['services'] ?? array()) as $service) {
 			$type = is_array($service) && is_array($service['connection'] ?? null) ? (string) ($service['connection']['type'] ?? '') : '';
@@ -172,7 +178,10 @@ class ImRstDemo
 
 	/**
 	 * Entry in a demonstration: each relayed connection goes to the simulation, or is suspended when its type has no
-	 * sandbox. Without the address or the key of this Dolibarr, nothing can be sent: nothing to do. Replayable.
+	 * sandbox. Without the address or the key of this Dolibarr, nothing can be sent: nothing to do. Replayable. Done
+	 * whole or not at all: without the offer of i-REST, nothing is opened, so that this Dolibarr is not suspended alone
+	 * while a relayed connection stays real; when one connection fails, the sessions opened by this call are closed
+	 * again.
 	 *
 	 * @param  array<string,mixed> $options Options given by iDemo: "resume" keeps the simulated state of a kept one
 	 * @return int                          1 if done or nothing to do, -1 on error (see $error)
@@ -188,9 +197,16 @@ class ImRstDemo
 
 			return 1;
 		}
+		$types = $this->relayedTypes();
+		if ($types === null) {
+			$this->error = $langs->trans('IM_RST_DemoStartFailed', $this->error);
+
+			return -1;
+		}
 		$opened = self::opened();
 		$failed = array();
-		foreach ($this->relayedTypes() as $type) {
+		$openedNow = array();
+		foreach ($types as $type) {
 			if (isset($opened[$type])) {
 				continue;
 			}
@@ -203,18 +219,31 @@ class ImRstDemo
 				$failed[] = $type;
 			} elseif ($kind !== '') {
 				$opened[$type] = $kind;
-				// Recorded at once: a start that fails half way still closes what it opened
+				$openedNow[$type] = $kind;
+				// Recorded at once: a start that fails half way still closes what it opened; a record that fails is a
+				// failure of the start, closed again below like the others
 				if ($this->keepOpened($opened) < 0) {
-					return -1;
+					$failed[] = $type;
+					break;
 				}
 			}
 		}
-		$this->exchange->forget();
 		if (!empty($failed)) {
-			$this->error = $langs->trans('IM_RST_DemoStartFailed', implode(', ', $failed).' - '.$this->error);
+			$reason = implode(', ', $failed).' - '.$this->error;
+			// Nothing left half done: what this call opened is closed again, without purge on a resume; a session that
+			// cannot be closed stays recorded, for onDemoEnd()
+			foreach ($openedNow as $type => $kind) {
+				if ($this->close($type, $kind, !empty($options['resume']))) {
+					unset($opened[$type]);
+				}
+			}
+			$this->keepOpened($opened);
+			$this->exchange->forget();
+			$this->error = $langs->trans('IM_RST_DemoStartFailed', $reason);
 
 			return -1;
 		}
+		$this->exchange->forget();
 
 		return 1;
 	}
@@ -316,7 +345,8 @@ class ImRstDemo
 	 */
 	private function sandbox($type, $method, $path, $body, $accepted = array())
 	{
-		$result = $this->exchange->send(ImRstKeyring::url(), ImRstKeyring::key($type), $method, $path, array(), $body, array('X-Irest-Client: '.ImRstExchange::RELAY_NAME.'/'.ImRstClient::MODULE_VERSION), ImRstExchange::timeout(null));
+		$relay = ImRstExchange::RELAY_NAME.'/'.ImRstClient::MODULE_VERSION;
+		$result = $this->exchange->send(ImRstKeyring::url(), ImRstKeyring::key($type), $method, $path, array(), $body, array('X-Irest-Client: '.$relay, 'X-Irest-Relay: '.$relay), ImRstExchange::timeout(null));
 		$answer = is_array($result['body']) ? $result['body'] : array();
 		if ($result['http_code'] === 200) {
 			return $answer;
