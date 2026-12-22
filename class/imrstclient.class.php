@@ -22,11 +22,12 @@
  */
 
 require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
-require_once DOL_DOCUMENT_ROOT.'/core/lib/geturl.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/lib/security.lib.php';
 dol_include_once('/irest/class/imrstdocument.class.php');
 dol_include_once('/irest/class/imrstaffairs.class.php');
 dol_include_once('/irest/class/imrstservices.class.php');
+// Its sending, which writes neither the key, nor the address with its parameters, nor a body in the log of Dolibarr
+dol_include_once('/irest/class/imrstexchange.class.php');
 
 /**
  * Data of i-REST for the pages of the module, in the mode of the setup (constant IM_RST_MODE). Mode "read" (by
@@ -92,14 +93,22 @@ class ImRstClient
 	private $mode;
 
 	/**
+	 * @var callable|null Replacement of the sending (tests), as the one of ImRstExchange
+	 */
+	private $sender;
+
+	/**
 	 * Client of the setup of the module (constants of the current entity).
 	 *
 	 * The address, the key, the mode and the time-out are set per entity (local:STD-0004, R6): saveMode() and
 	 * saveSetup() write them in $conf->entity, getDolGlobal*() reads the configuration of the current entity. Each
 	 * entity is thus its own connection in i-REST, and a module that reuses this client gets the one of its entity.
+	 *
+	 * @param callable|null $sender Replacement of the sending (tests): see ImRstExchange::send()
 	 */
-	public function __construct()
+	public function __construct($sender = null)
 	{
+		$this->sender = $sender;
 		$this->url = rtrim(getDolGlobalString('IM_RST_API_URL'), '/');
 		$stored = getDolGlobalString('IM_RST_API_KEY');
 		$this->apiKey = $stored !== '' ? (string) dolDecrypt($stored) : '';
@@ -341,6 +350,8 @@ class ImRstClient
 	 */
 	private function call($method, $path, $query = array(), $body = null)
 	{
+		global $db;
+
 		$this->error = '';
 		if ($this->mode === self::MODE_PUSH) {
 			return strpos($path, 'quote-projects/') === 0 ? $this->localAffairs($method, $path, $query, $body) : $this->local($method, $path, $query, $body);
@@ -349,21 +360,12 @@ class ImRstClient
 			$this->error = 'not_configured';
 			return null;
 		}
-		$url = $this->url.'/api/v1/'.$path.(empty($query) ? '' : '?'.http_build_query($query));
-		$headers = array(
-			'Authorization: Bearer '.$this->apiKey,
-			'Accept: application/json',
-			'X-Irest-Client: irest-dolibarr/'.self::MODULE_VERSION,
-		);
-		if ($body !== null) {
-			$headers[] = 'Content-Type: application/json';
-		}
-		// i-REST may be on the local network (development) or on Internet (hosted): both are allowed (2)
-		$result = getURLContent($url, $body !== null ? 'POSTALREADYFORMATED' : 'GET', $body !== null ? json_encode($body) : '', 0, $headers, array('http', 'https'), 2, -1, $this->timeout, $this->timeout);
-		$code = (int) $result['http_code'];
-		$answer = json_decode((string) $result['content'], true);
+		// Sent as the façade sends, not by getURLContent(), which writes the headers sent (the key) and the address
+		// with its parameters in the log of Dolibarr; the sending logs a network failure, without the address
+		$result = (new ImRstExchange($db, $this->sender))->send($this->url, $this->apiKey, $method, '/api/v1/'.$path, $query, $body, array('X-Irest-Client: irest-dolibarr/'.self::MODULE_VERSION), $this->timeout);
+		$code = $result['http_code'];
+		$answer = $result['body'];
 		if ($code === 0) {
-			dol_syslog(__METHOD__.' '.$method.' '.$path.': '.$result['curl_error_msg'], LOG_WARNING);
 			$this->error = 'unavailable';
 			return null;
 		}

@@ -22,6 +22,8 @@
  */
 
 require_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';
+// Only for its checks of the address (resolveDns(), isIPAllowed()): getURLContent() itself is not used
+require_once DOL_DOCUMENT_ROOT.'/core/lib/geturl.lib.php';
 dol_include_once('/irest/class/imrstclient.class.php');
 dol_include_once('/irest/class/imrstkeyring.class.php');
 dol_include_once('/irest/class/imrstservices.class.php');
@@ -470,10 +472,47 @@ class ImRstExchange
 	}
 
 	/**
+	 * Address of i-REST checked as getURLContent() checks it, a local or external address allowed: host name of a
+	 * metadata server or all in digits refused, address resolved once and checked by isIPAllowed(), link-local
+	 * range refused.
+	 *
+	 * @param  string $url Full address
+	 * @return array{ip:string,refused:string} Address to connect to, and the reason of a refusal ('' when allowed)
+	 */
+	public static function checkedAddress($url)
+	{
+		$parts = parse_url($url);
+		$host = is_array($parts) ? str_replace(array('[', ']'), '', (string) ($parts['host'] ?? '')) : '';
+		if ($host === '' || $host === 'metadata.google.internal' || preg_match('/^[x0-9a-f]+$/i', $host)) {
+			return array('ip' => '', 'refused' => 'host name of i-REST not allowed');
+		}
+		if (in_array($host, array('localhost', 'localhost.domain'), true)) {
+			$ip = '127.0.0.1';
+		} elseif (in_array($host, array('ip6-localhost', 'ip6-loopback'), true)) {
+			$ip = '::1';
+		} else {
+			$ip = filter_var($host, FILTER_VALIDATE_IP) ? $host : (string) resolveDns($host);
+		}
+		if (!filter_var($ip, FILTER_VALIDATE_IP)) {
+			return array('ip' => '', 'refused' => 'host of i-REST not resolved');
+		}
+		$refused = isIPAllowed($ip, 2);
+		if ($refused === '' && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) && (ip2long($ip) & 0xFFFF0000) === (int) ip2long('169.254.0.0')) {
+			$refused = 'link-local address refused';
+		}
+
+		return array('ip' => $refused === '' ? $ip : '', 'refused' => $refused === '' ? '' : 'address of i-REST not allowed: '.$refused);
+	}
+
+	/**
 	 * One HTTP call, made with curl here rather than getURLContent(): getURLContent() writes the headers sent in the
-	 * log of Dolibarr, and so the key (Authorization), and the URL with its parameters. Same protections: http and
-	 * https only, no redirection, bounded time-outs, the proxy and the check of the certificate of the setup of
-	 * Dolibarr. Nothing is logged here; i-REST may be on the local network (development) or on Internet (hosted).
+	 * log of Dolibarr, and so the key (Authorization), and the URL with its parameters. Same protections as
+	 * getURLContent() with a local or external address allowed (i-REST may be on the local network in development,
+	 * or on Internet when hosted): http and https only, no redirection; a host name of a metadata server or all in
+	 * digits refused; the address resolved once, checked by isIPAllowed() (metadata servers of the clouds), then
+	 * used for the connection (no second resolution); bounded time-outs; the version of TLS, the proxy and the check
+	 * of the certificate of the setup of Dolibarr. The link-local range (169.254.0.0/16, metadata servers) is refused
+	 * too. Nothing is logged here.
 	 *
 	 * @param  string            $url     Full address
 	 * @param  string            $method  Method
@@ -489,6 +528,12 @@ class ImRstExchange
 		if (!function_exists('curl_init') || !preg_match('#^https?://#i', $url)) {
 			return array('http_code' => 0, 'content' => '', 'error' => 'curl or address not usable');
 		}
+		$target = self::checkedAddress($url);
+		if ($target['refused'] !== '') {
+			return array('http_code' => 0, 'content' => '', 'error' => $target['refused']);
+		}
+		$parts = (array) parse_url($url);
+		$ip = $target['ip'];
 		$verify = !empty($dolibarr_main_prod) && !getDolGlobalString('MAIN_CURL_DISABLE_VERIFYPEER');
 		$ch = curl_init();
 		curl_setopt($ch, CURLOPT_URL, $url);
@@ -501,6 +546,15 @@ class ImRstExchange
 		curl_setopt($ch, CURLOPT_TIMEOUT, $timeout);
 		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, $verify);
 		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, $verify ? 2 : 0);
+		if (getDolGlobalString('MAIN_CURL_SSLVERSION')) {
+			$version = getDolGlobalString('MAIN_CURL_SSLVERSION');
+			curl_setopt($ch, CURLOPT_SSLVERSION, is_numeric($version) ? (int) $version : (defined($version) ? (int) constant($version) : 0));
+		}
+		// The address checked is the one used: no second resolution between the check and the connection
+		if (defined('CURLOPT_CONNECT_TO')) {
+			$port = isset($parts['port']) ? (string) $parts['port'] : '';
+			curl_setopt($ch, CURLOPT_CONNECT_TO, array($parts['host'].':'.$port.':'.(strpos($ip, ':') !== false ? '['.$ip.']' : $ip).':'.$port));
+		}
 		if ($method !== 'GET') {
 			curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $method);
 		}

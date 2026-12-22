@@ -99,6 +99,54 @@ class ImRstClientTest extends TestCase
 	}
 
 	/**
+	 * In mode "read", a call goes by the sending of the façade, with the key of this Dolibarr and the version of the
+	 * module, never by getURLContent(), which writes the key and the address in the log of Dolibarr.
+	 *
+	 * @return void
+	 */
+	public function testACallGoesByTheSendingOfTheFacade()
+	{
+		global $conf;
+
+		$conf->global->IM_RST_API_URL = 'https://irest.test/';
+		$conf->global->IM_RST_API_KEY = 'key-of-dolibarr';
+		$sent = array();
+		$client = new ImRstClient(function ($url, $key, $method, $path, $query, $body, $headers, $timeout) use (&$sent) {
+			$sent[] = array('url' => $url, 'key' => $key, 'method' => $method, 'path' => $path, 'query' => $query, 'body' => $body, 'headers' => $headers, 'timeout' => $timeout);
+
+			return array('http_code' => 200, 'body' => $path === '/api/v1/status' ? array('api' => 1) : array('services' => array()), 'duration' => 1);
+		});
+
+		$this->assertSame(array('api' => 1), $client->status());
+		$this->assertSame(array('url' => 'https://irest.test', 'key' => 'key-of-dolibarr', 'method' => 'GET', 'path' => '/api/v1/status', 'query' => array(), 'body' => null, 'headers' => array('X-Irest-Client: irest-dolibarr/'.ImRstClient::MODULE_VERSION), 'timeout' => ImRstClient::DEFAULT_TIMEOUT), $sent[0]);
+		$this->assertTrue($client->requestService(array('service' => 'product_sheets')));
+		$this->assertSame('POST', $sent[1]['method']);
+		$this->assertSame(array('service' => 'product_sheets'), $sent[1]['body']);
+
+		$source = (string) file_get_contents(IM_RST_TEST_ROOT.'/class/imrstclient.class.php');
+		$this->assertDoesNotMatchRegularExpression('/getURLContent\s*\(\s*[^)\s]|geturl\.lib/', $source);
+	}
+
+	/**
+	 * Without an answer of i-REST, the client fails as "unavailable".
+	 *
+	 * @return void
+	 */
+	public function testNoAnswerIsUnavailable()
+	{
+		global $conf;
+
+		$conf->global->IM_RST_API_URL = 'https://irest.test';
+		$conf->global->IM_RST_API_KEY = 'key-of-dolibarr';
+		$client = new ImRstClient(function () {
+			return array('http_code' => 0, 'body' => null, 'duration' => 1);
+		});
+
+		$this->assertNull($client->status());
+		$this->assertSame('unavailable', $client->error);
+	}
+
+	/**
 	 * The banks of hours of one contract keep only its banks and the tickets taken from them.
 	 *
 	 * @return void

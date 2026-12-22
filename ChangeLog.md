@@ -32,10 +32,14 @@ All notable changes of the module i-REST (formerly "GLPI for Dolibarr (i-REST)")
     (`class/imrstimport.class.php`): each key checked by `GET /api/v1/status`, none issued, replaced or removed; the
     import stops for an entity whose addresses of i-REST differ; a sandbox setting that does not match i-REST is
     reported. The result is kept in `IM_RST_IMPORT_RESULT`, without any key.
-  - the calls of the point of exchange are made with curl directly, not `getURLContent()`, which writes the headers
-    sent (the key) and the URL in the log of Dolibarr: http and https only, no redirection, bounded time-outs, proxy
-    and check of the certificate as set in Dolibarr; a value `.` or `..` of a parameter of a path is refused; nothing
-    that writes is sent while the connection is suspended;
+  - the calls of the point of exchange, and now also those of `ImRstClient` (setup, services, banks of hours,
+    affairs), are made with curl directly, not `getURLContent()`, which writes the headers sent (the key of this
+    Dolibarr) and the URL with its parameters in the log of Dolibarr. They keep the checks of `getURLContent()`: http
+    and https only, no redirection, host name of a metadata server or all in digits refused, address resolved once,
+    checked (metadata servers of the clouds) and used for the connection; the link-local range is refused too;
+    bounded time-outs; version of TLS, proxy and check of the certificate as set in Dolibarr. A host of i-REST that
+    cannot be resolved now gives "unavailable" (it gave "invalid response"). A value `.` or `..` of a parameter of a
+    path is refused; nothing that writes is sent while the connection is suspended;
   - on the setup page, the actions need the posted form and its token, and a new address of i-REST needs every saved
     key typed again;
   - data set for iDemo (`class/imrstdemo.class.php`, declared in `module_parts['imdemo']`): no object; at the start of

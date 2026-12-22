@@ -561,4 +561,23 @@ class ImRstExchangeTest extends TestCase
 		$this->assertSame(array('iavance', 'icatalog'), $result['addresses']);
 		$this->assertArrayNotHasKey('IM_RST_URSSAF_KEY', $db->constants[3]);
 	}
+
+	/**
+	 * The sending refuses, without any call, an address that getURLContent() refuses: host name of a metadata server,
+	 * host all in digits, metadata servers of the clouds (also inside an IPv6), link-local range.
+	 *
+	 * @return void
+	 */
+	public function testTheSendingRefusesTheAddressesOfMetadataServers()
+	{
+		foreach (array('http://metadata.google.internal', 'http://2130706433', 'http://0x7f000001', 'http://100.100.100.200', 'http://[::ffff:100.100.100.200]', 'http://169.254.169.254') as $url) {
+			$this->assertNotSame('', ImRstExchange::checkedAddress($url.'/api/v1/status')['refused'], $url);
+		}
+		// i-REST on the local network (development) or on Internet (hosted) is allowed, and used as checked
+		$this->assertSame(array('ip' => '192.168.1.10', 'refused' => ''), ImRstExchange::checkedAddress('https://192.168.1.10:8443/api/v1/status'));
+		$this->assertSame(array('ip' => '127.0.0.1', 'refused' => ''), ImRstExchange::checkedAddress('http://localhost/api/v1/status'));
+		$this->assertSame(array('ip' => '203.0.113.7', 'refused' => ''), ImRstExchange::checkedAddress('https://203.0.113.7/api/v1/status'));
+		// A refused address is not sent
+		$this->assertSame(0, (new ImRstExchange(null))->send('http://100.100.100.200', 'key', 'GET', '/api/v1/status', array(), null, array(), 1)['http_code']);
+	}
 }
