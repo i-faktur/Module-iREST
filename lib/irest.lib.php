@@ -18,7 +18,7 @@
 /**
  * \file    lib/irest.lib.php
  * \ingroup irest
- * \brief   Functions of the module GLPI for Dolibarr (i-REST).
+ * \brief   Functions of the module i-REST.
  */
 
 /**

@@ -18,7 +18,7 @@
 /**
  * \file    class/api_irest.class.php
  * \ingroup irest
- * \brief   API of GLPI for Dolibarr (i-REST) for i-REST (mode "push"), found by api/index.php of Dolibarr.
+ * \brief   API of the module i-REST for the i-REST application (mode "push"), found by api/index.php of Dolibarr.
  */
 
 use Luracast\Restler\RestException;
@@ -47,7 +47,7 @@ class Irest extends DolibarrApi
 	}
 
 	/**
-	 * Read a document of GLPI for Dolibarr (i-REST)
+	 * Read a document of the module i-REST
 	 *
 	 * The document "companion" gives the name and version of the module.
 	 *
@@ -77,7 +77,7 @@ class Irest extends DolibarrApi
 	}
 
 	/**
-	 * Write a document of GLPI for Dolibarr (i-REST)
+	 * Write a document of the module i-REST
 	 *
 	 * Creates or replaces the document.
 	 *
@@ -108,7 +108,7 @@ class Irest extends DolibarrApi
 	}
 
 	/**
-	 * Delete a document of GLPI for Dolibarr (i-REST)
+	 * Delete a document of the module i-REST
 	 *
 	 * @param  string $key Key of the document
 	 * @return array<string,string> key of the document deleted
@@ -142,7 +142,7 @@ class Irest extends DolibarrApi
 	private function checkRight()
 	{
 		if (!isModEnabled('irest') || !DolibarrApiAccess::$user->hasRight('irest', 'document', 'write')) {
-			throw new RestException(403, 'Not allowed: right "Write the data sent by i-REST" of GLPI for Dolibarr (i-REST)');
+			throw new RestException(403, 'Not allowed: right "Write the data sent by i-REST" of the module i-REST');
 		}
 	}
 }

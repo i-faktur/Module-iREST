@@ -18,7 +18,7 @@
 /**
  * \file    admin/setup.php
  * \ingroup irest
- * \brief   Setup of the module GLPI for Dolibarr (i-REST): mode, then address of i-REST, key of its API, time-out and test
+ * \brief   Setup of the module i-REST: mode, then address of i-REST, key of its API, time-out and test
  *          (mode "read"), or state of the data written by i-REST (mode "push").
  */
 

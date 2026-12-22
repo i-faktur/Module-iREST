@@ -1,4 +1,4 @@
-# GLPI for Dolibarr (i-REST)
+# i-REST
 
 Dolibarr module of I-Motion (number 407006, prefix `IM_RST`), companion of the **i-REST** application (billing of
 GLPI tickets in Dolibarr, creation of the GLPI entities and users of the Dolibarr customers). It computes nothing: it
@@ -43,7 +43,7 @@ version follows SemVer, independently of the one of i-REST: i-REST tells which v
 *Companion application* of the connection and in its online help (minimum version by mode, recommended version and its
 download), and refuses an older one (calls answered `426` in mode read, nothing but its state written in mode push).
 
-| GLPI for Dolibarr (i-REST) | i-REST | Modes |
+| i-REST (module for Dolibarr) | i-REST | Modes |
 | --- | --- | --- |
 | 1.1.0 | 1.0.0 or later | read, push |
 | 1.2.0 | 1.0.0 or later | read, push, setup at the installation (manifest exported by i-REST) |
@@ -59,7 +59,7 @@ Version 1.0.0 was never released. i-REST 1.0.0-rc.1 and 1.0.0-rc.2 have no API f
    *Home > Setup > Modules/Applications*, tab *Deploy/install external app/module*: send the archive. Or extract it
    in `htdocs/custom`, which receives the directory `irest` (the name must stay `irest`). To update, disable the
    module, deploy the new archive, then enable the module again.
-2. *Home > Setup > Modules*: enable *GLPI for Dolibarr (i-REST)*. On a Dolibarr not yet configured for i-REST, this creates the
+2. *Home > Setup > Modules*: enable *i-REST*. On a Dolibarr not yet configured for i-REST, this creates the
    module API REST, the group *i-REST API* with its rights and the API user `irest`; tab *Installation*: check their
    state and generate the API key, shown once, to copy into the i-REST connection. From the command line, as the user
    of the site: `php htdocs/custom/irest/scripts/irest_install.php --generate-token --format=json` (option

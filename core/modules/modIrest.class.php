@@ -18,13 +18,13 @@
 /**
  * \file    core/modules/modIrest.class.php
  * \ingroup irest
- * \brief   Descriptor of the module GLPI for Dolibarr (i-REST), companion of the i-REST application.
+ * \brief   Descriptor of the module i-REST, companion of the i-REST application.
  */
 
 include_once DOL_DOCUMENT_ROOT.'/core/modules/DolibarrModules.class.php';
 
 /**
- * Descriptor of the module GLPI for Dolibarr (i-REST), number 407006, prefix IM_RST: tab "Banks of hours" of the third
+ * Descriptor of the module i-REST, number 407006, prefix IM_RST: tab "Banks of hours" of the third
  * parties and contracts, filled from the API of i-REST (mode "read") or from the documents i-REST writes through the
  * API of the module (mode "push"), and preparation of Dolibarr for the workflows of i-REST. The module computes
  * nothing: what it shows and what it creates comes from i-REST.

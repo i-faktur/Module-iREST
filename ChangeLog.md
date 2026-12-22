@@ -1,8 +1,13 @@
 # Changelog
 
-All notable changes of GLPI for Dolibarr (i-REST). Versions follow [Semantic Versioning](https://semver.org/).
+All notable changes of the module i-REST (formerly "GLPI for Dolibarr (i-REST)"). Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+### Changed
+- Display name of the module: **i-REST** (was "GLPI for Dolibarr (i-REST)"), the same in French, English and German, in
+  the list of modules, the setup title and the texts that name it; its description says it is the Dolibarr side of
+  i-REST. Technical names are unchanged (folder, class, number 407006, prefix IM_RST, constants, rights).
 
 ## [1.4.0] - 2026-12-18
 
