@@ -58,6 +58,9 @@ dol_include_once('/irest/lib/irest.lib.php');
 dol_include_once('/irest/class/imrstclient.class.php');
 dol_include_once('/irest/class/imrstdocument.class.php');
 dol_include_once('/irest/class/imrstservices.class.php');
+dol_include_once('/irest/class/imrstexchange.class.php');
+dol_include_once('/irest/class/imrstimport.class.php');
+dol_include_once('/irest/class/imrstkeyring.class.php');
 
 /**
  * @var Conf $conf
@@ -76,8 +79,8 @@ $action = GETPOST('action', 'aZ09');
 $client = new ImRstClient();
 $services = new ImRstServices($db, $client);
 
-// The action changes data: posted form of this page only, whatever the CSRF level of the instance
-if ($action == 'request' && ($_SERVER['REQUEST_METHOD'] !== 'POST' || GETPOST('token', 'alpha') === '' || GETPOST('token', 'alpha') !== currentToken())) {
+// The actions change data: posted form of this page only, whatever the CSRF level of the instance
+if (in_array($action, array('request', 'assign', 'import'), true) && ($_SERVER['REQUEST_METHOD'] !== 'POST' || GETPOST('token', 'alpha') === '' || GETPOST('token', 'alpha') !== currentToken())) {
 	accessforbidden($langs->trans('ErrorBadValueForParameter', 'token', 'action'));
 }
 
@@ -96,6 +99,29 @@ if ($action == 'request') {
 	exit;
 }
 
+// Assignment of a service to the modules that declare it (irest:ADR-0014, point 13)
+if ($action == 'assign') {
+	$modules = array_values(array_filter((array) GETPOST('modules', 'array'), function ($module) {
+		return preg_match('/^[a-z][a-z0-9_]{0,31}$/', (string) $module) === 1;
+	}));
+	if (ImRstServices::assign($db, GETPOST('service', 'aZ09'), $modules) > 0) {
+		setEventMessages($langs->trans('SetupSaved'), null, 'mesgs');
+	} else {
+		setEventMessages($langs->trans('IM_RST_ErrorAssignment'), null, 'errors');
+	}
+	header('Location: '.$_SERVER['PHP_SELF']);
+	exit;
+}
+
+// Import of the settings of iAvance and i-Catalog into the keyring (irest:ADR-0014, point 8): nothing is removed
+if ($action == 'import') {
+	$import = new ImRstImport($db, new ImRstExchange($db));
+	$import->run($import->entitiesFor($user));
+	setEventMessages($langs->trans('IM_RST_ImportDone'), null, 'mesgs');
+	header('Location: '.$_SERVER['PHP_SELF']);
+	exit;
+}
+
 
 /*
  * View
@@ -104,6 +130,13 @@ if ($action == 'request') {
 $rows = $services->overview($langs->defaultlang);
 $error = $client->error;
 $ignored = ImRstServices::declarations()['ignored'];
+// Offer of i-REST in contract 2, read by the point of exchange in both modes when its address and key are set
+$exchange = new ImRstExchange($db);
+$offer = $exchange->readOffer();
+$operating = false;
+foreach ((array) ($offer['services'] ?? array()) as $service) {
+	$operating = $operating || (is_array($service) && !empty($service['operations']) && ($service['state'] ?? null) === ImRstExchange::IN_SERVICE);
+}
 
 llxHeader('', $langs->trans('IM_RST_SetupTitle'), '', '', 0, 0, '', '', '', 'mod-irest page-admin');
 
@@ -123,12 +156,13 @@ if (!empty($ignored)) {
 	print info_admin($langs->trans('IM_RST_DeclarationsIgnored', dol_escape_htmltag(implode(', ', $ignored))), 0, 0, 'warning');
 }
 
-// Connection of this Dolibarr, and its screen in i-REST in mode "read", where the address of i-REST is known here
+// Connection of this Dolibarr, and its screen in i-REST where the address of i-REST is known here: in mode "read", and
+// in mode "push" once a service with operations is in service (irest:ADR-0014, point 11)
 $connection = $services->context['connection'];
 if ($connection !== null) {
 	print $langs->trans('IM_RST_ServicesConnection').' <strong>'.dol_escape_htmltag($connection['label']).'</strong>';
-	if ($client->mode() === ImRstClient::MODE_READ && $connection['id'] > 0) {
-		print ' &ndash; <a href="'.dol_escape_htmltag(rtrim(getDolGlobalString('IM_RST_API_URL'), '/').'/connections/'.$connection['id'].'/services').'" target="_blank" rel="noopener noreferrer">'.$langs->trans('IM_RST_OpenInIrest').'</a>';
+	if (($client->mode() === ImRstClient::MODE_READ || $operating) && $connection['id'] > 0 && ImRstKeyring::url() !== '') {
+		print ' &ndash; <a href="'.dol_escape_htmltag(ImRstKeyring::url().'/connections/'.$connection['id'].'/services').'" target="_blank" rel="noopener noreferrer">'.$langs->trans('IM_RST_OpenInIrest').'</a>';
 	}
 	// In mode "push" the state is the one of the last writing: a demonstration opened since is not known here
 	$lastWrite = $client->mode() === ImRstClient::MODE_PUSH ? ImRstDocument::lastWrite($db) : null;
@@ -189,6 +223,95 @@ foreach ($rows as $row) {
 	}
 }
 print '</table></div>';
+
+// Point of exchange: the offer of i-REST under contract 2, the keyring and the assignments (irest:ADR-0014)
+$declared = ImRstServices::declarations();
+print '<br>'.load_fiche_titre($langs->trans('IM_RST_ExchangeTitle'), '', '');
+print '<span class="opacitymedium">'.$langs->trans('IM_RST_ExchangeHelp').'</span><br><br>';
+if ($offer === null) {
+	print info_admin($langs->trans('IM_RST_ExchangeError_'.$exchange->error), 0, 0, 'warning');
+} else {
+	$modes = array();
+	print '<div class="div-table-responsive-no-min"><table class="noborder centpercent">';
+	print '<tr class="liste_titre"><td>'.$langs->trans('IM_RST_Service').'</td><td>'.$langs->trans('IM_RST_ExchangeConnection').'</td><td>'.$langs->trans('IM_RST_ExchangeSandbox').'</td>';
+	print '<td>'.$langs->trans('IM_RST_ExchangeOperations').'</td><td>'.$langs->trans('IM_RST_ExchangeAssigned').'</td></tr>';
+	foreach ((array) ($offer['services'] ?? array()) as $service) {
+		$operations = is_array($service) ? array_values(array_filter((array) ($service['operations'] ?? array()), 'is_array')) : array();
+		if (empty($operations)) {
+			continue;
+		}
+		$code = (string) ($service['code'] ?? '');
+		$serving = is_array($service['connection'] ?? null) ? $service['connection'] : null;
+		$labels = is_array($service['labels'] ?? null) ? $service['labels'] : array();
+		print '<tr class="oddeven"><td>'.dol_escape_htmltag((string) ($labels[substr($langs->defaultlang, 0, 2)] ?? $labels['en'] ?? $code)).'</td>';
+		print '<td>';
+		if ($serving === null) {
+			print '<span class="opacitymedium">'.$langs->trans('IM_RST_ExchangeNoConnection').'</span>';
+		} else {
+			$type = (string) ($serving['type'] ?? '');
+			print dol_escape_htmltag($type).' <span class="opacitymedium">('.$langs->trans('IM_RST_ExchangeRole_'.((string) ($serving['role'] ?? '') === 'host' ? 'host' : 'attached')).')</span>';
+			print '<br><span class="'.(ImRstKeyring::has($type) ? 'opacitymedium' : 'warning').'">'.$langs->trans(ImRstKeyring::has($type) ? 'IM_RST_KeySaved' : 'IM_RST_NoKey').'</span>';
+			$modes[] = (string) ($serving['sandbox'] ?? '');
+		}
+		print '</td>';
+		print '<td>'.($serving === null ? '' : $langs->trans('IM_RST_Sandbox_'.(in_array($serving['sandbox'] ?? '', array('active', 'suspended'), true) ? $serving['sandbox'] : 'inactive'))).'</td>';
+		print '<td class="small">';
+		foreach ($operations as $operation) {
+			print dol_escape_htmltag((string) ($operation['code'] ?? '')).(!empty($operation['writes']) ? ' <span class="opacitymedium">('.$langs->trans('IM_RST_ExchangeWrites').')</span>' : '').'<br>';
+		}
+		print '</td>';
+		// The modules that declare the service, those it is assigned to checked
+		$declaring = array_keys($declared['contracts'][$code] ?? array());
+		$assigned = ImRstServices::assignedModules($code, $declared, (string) ($service['module'] ?? ''));
+		print '<td>';
+		if (empty($declaring)) {
+			print '<span class="opacitymedium">'.$langs->trans('IM_RST_ExchangeNotDeclared').'</span>';
+		} else {
+			print '<form method="POST" action="'.$_SERVER['PHP_SELF'].'">';
+			print '<input type="hidden" name="token" value="'.newToken().'">';
+			print '<input type="hidden" name="action" value="assign">';
+			print '<input type="hidden" name="service" value="'.dol_escape_htmltag($code).'">';
+			foreach ($declaring as $module) {
+				$id = 'im_rst_assign_'.dol_escape_htmltag($code.'_'.$module);
+				print '<input type="checkbox" id="'.$id.'" name="modules[]" value="'.dol_escape_htmltag($module).'"'.(in_array($module, $assigned, true) ? ' checked' : '').'> ';
+				print '<label for="'.$id.'">'.dol_escape_htmltag($module).'</label><br>';
+			}
+			print '<input type="submit" class="button smallpaddingimp" value="'.dol_escape_htmltag($langs->trans('Save')).'">';
+			print '</form>';
+		}
+		print '</td></tr>';
+	}
+	print '</table></div>';
+	// One demonstration for all the services of the entity: a session open on one connection only is shown
+	if (count(array_unique($modes)) > 1) {
+		print info_admin($langs->trans('IM_RST_ExchangeSandboxSplit'), 0, 0, 'warning');
+	}
+}
+
+// Import of the settings of iAvance and i-Catalog, and its last result (no key is shown)
+print '<br>'.load_fiche_titre($langs->trans('IM_RST_ImportTitle'), '', '');
+print '<span class="opacitymedium">'.$langs->trans('IM_RST_ImportHelp').'</span><br><br>';
+$last = ImRstImport::lastResult();
+if ($last !== null) {
+	print '<table class="noborder centpercent">';
+	print '<tr class="liste_titre"><td>'.$langs->trans('IM_RST_ImportSource').'</td><td>'.$langs->trans('Status').'</td><td>'.$langs->trans('IM_RST_ExchangeSandbox').'</td></tr>';
+	if ($last['state'] !== ImRstImport::DONE) {
+		print '<tr class="oddeven"><td colspan="3">'.$langs->trans('IM_RST_Import_'.($last['state'] === ImRstImport::ADDRESS_MISMATCH ? 'address_mismatch' : 'nothing')).'</td></tr>';
+	}
+	foreach ((array) ($last['sources'] ?? array()) as $source => $item) {
+		$state = is_array($item) ? (string) ($item['state'] ?? '') : '';
+		print '<tr class="oddeven"><td>'.dol_escape_htmltag((string) $source).'</td>';
+		print '<td>'.$langs->trans('IM_RST_ImportState_'.(preg_match('/^[a-z_]{1,32}$/', $state) ? $state : 'unavailable')).'</td>';
+		print '<td>'.(($item['sandbox'] ?? null) === 'mismatch' ? '<span class="warning">'.$langs->trans('IM_RST_ImportSandboxMismatch').'</span>' : '').'</td></tr>';
+	}
+	print '</table>';
+	print '<span class="opacitymedium">'.$langs->trans('IM_RST_ImportAsOf', im_rst_format_date((string) ($last['date'] ?? ''))).'</span><br>';
+}
+print '<form method="POST" action="'.$_SERVER['PHP_SELF'].'" class="center">';
+print '<input type="hidden" name="token" value="'.newToken().'">';
+print '<input type="hidden" name="action" value="import">';
+print '<input type="submit" class="button" value="'.dol_escape_htmltag($langs->trans('IM_RST_ImportRun')).'">';
+print '</form>';
 
 print dol_get_fiche_end();
 

@@ -58,6 +58,8 @@ require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
 dol_include_once('/irest/lib/irest.lib.php');
 dol_include_once('/irest/class/imrstclient.class.php');
 dol_include_once('/irest/class/imrstdocument.class.php');
+dol_include_once('/irest/class/imrstkeyring.class.php');
+dol_include_once('/irest/class/imrstexchange.class.php');
 dol_include_once('/irest/class/imrstprerequisites.class.php');
 
 /**
@@ -74,6 +76,11 @@ if (!$user->admin) {
 }
 
 $action = GETPOST('action', 'aZ09');
+
+// The actions change the setup or send a key: posted form of this page only, whatever the CSRF level of the instance
+if (in_array($action, array('mode', 'save', 'test'), true) && ($_SERVER['REQUEST_METHOD'] !== 'POST' || GETPOST('token', 'alpha') === '' || GETPOST('token', 'alpha') !== currentToken())) {
+	accessforbidden($langs->trans('ErrorBadValueForParameter', 'token', 'action'));
+}
 
 
 /*
@@ -92,13 +99,31 @@ if ($action == 'mode') {
 
 if ($action == 'save' || $action == 'test') {
 	if ($action == 'save') {
+		// A new address takes no key along: every key saved must be typed again, or none would go to it unasked
+		$newUrl = rtrim(trim(GETPOST('IM_RST_API_URL', 'alphanohtml')), '/');
+		if ($newUrl !== ImRstKeyring::url()) {
+			foreach (ImRstKeyring::KEYS as $type => $name) {
+				if (ImRstKeyring::has($type) && trim(GETPOST($name, 'none')) === '') {
+					setEventMessages($langs->trans('IM_RST_ErrorKeysForNewUrl'), null, 'errors');
+					header('Location: '.$_SERVER['PHP_SELF']);
+					exit;
+				}
+			}
+		}
+		(new ImRstExchange($db))->forget();
 		$result = ImRstClient::saveSetup($db, GETPOST('IM_RST_API_URL', 'alphanohtml'), GETPOST('IM_RST_API_KEY', 'none'), GETPOSTINT('IM_RST_TIMEOUT'));
 		if ($result == -1) {
 			setEventMessages($langs->trans('IM_RST_ErrorUrl'), null, 'errors');
 		} elseif ($result == -2) {
 			setEventMessages($langs->trans('IM_RST_ErrorTimeout'), null, 'errors');
 		} else {
-			setEventMessages($langs->trans('SetupSaved'), null, 'mesgs');
+			// Keys of the attached connections of the keyring: a blank field keeps the current key
+			foreach (ImRstKeyring::KEYS as $type => $name) {
+				if ($type !== ImRstKeyring::DOLIBARR && ImRstKeyring::save($db, $type, GETPOST($name, 'none')) < 0) {
+					$result = -3;
+				}
+			}
+			setEventMessages($langs->trans($result == -3 ? 'IM_RST_ErrorKeyNotSaved' : 'SetupSaved'), null, $result == -3 ? 'errors' : 'mesgs');
 		}
 	}
 	$client = new ImRstClient();
@@ -169,12 +194,9 @@ if ($client->mode() === ImRstClient::MODE_PUSH) {
 	print '<input type="hidden" name="token" value="'.newToken().'">';
 	print '<input type="hidden" name="action" value="test">';
 	print '<input type="submit" class="button" value="'.dol_escape_htmltag($langs->trans('IM_RST_TestPush')).'">';
-	print '</form>';
-
-	print dol_get_fiche_end();
-	llxFooter();
-	$db->close();
-	exit;
+	print '</form><br>';
+	// The operations of the services are synchronous: even in mode "push", they need the address and a key
+	print '<span class="opacitymedium">'.$langs->trans('IM_RST_ExchangeInPush').'</span><br><br>';
 }
 
 print '<form method="POST" action="'.$_SERVER['PHP_SELF'].'">';
@@ -182,11 +204,21 @@ print '<input type="hidden" name="token" value="'.newToken().'">';
 print '<input type="hidden" name="action" value="save">';
 print '<table class="noborder centpercent">';
 print '<tr class="liste_titre"><td>'.$langs->trans('Parameter').'</td><td>'.$langs->trans('Value').'</td></tr>';
-print '<tr class="oddeven"><td class="fieldrequired">'.$langs->trans('IM_RST_ApiUrl').'</td>';
+$required = $client->mode() === ImRstClient::MODE_READ ? ' class="fieldrequired"' : '';
+print '<tr class="oddeven"><td'.$required.'>'.$langs->trans('IM_RST_ApiUrl').'</td>';
 print '<td><input type="url" class="minwidth400" name="IM_RST_API_URL" value="'.dol_escape_htmltag(getDolGlobalString('IM_RST_API_URL')).'" placeholder="https://irest.example.com"></td></tr>';
-print '<tr class="oddeven"><td class="fieldrequired">'.$langs->trans('IM_RST_ApiKey').'</td>';
+print '<tr class="oddeven"><td'.$required.'>'.$langs->trans('IM_RST_ApiKey').'</td>';
 print '<td><input type="password" class="minwidth400" name="IM_RST_API_KEY" value="" autocomplete="off"> ';
 print '<span class="opacitymedium">'.$langs->trans($client->hasKey() ? 'IM_RST_KeySaved' : 'IM_RST_NoKey').'</span></td></tr>';
+// Keys of the connections attached to this Dolibarr, for the services they serve (keyring, irest:ADR-0014, point 7)
+foreach (ImRstKeyring::KEYS as $type => $name) {
+	if ($type === ImRstKeyring::DOLIBARR) {
+		continue;
+	}
+	print '<tr class="oddeven"><td>'.$langs->trans('IM_RST_KeyOf_'.$type).'<br><span class="opacitymedium small">'.$langs->trans('IM_RST_KeyOfHelp').'</span></td>';
+	print '<td><input type="password" class="minwidth400" name="'.$name.'" value="" autocomplete="off"> ';
+	print '<span class="opacitymedium">'.$langs->trans(ImRstKeyring::has($type) ? 'IM_RST_KeySaved' : 'IM_RST_NoKey').'</span></td></tr>';
+}
 print '<tr class="oddeven"><td>'.$langs->trans('IM_RST_Timeout').'</td>';
 print '<td><input type="number" class="width75" min="1" max="120" name="IM_RST_TIMEOUT" value="'.getDolGlobalInt('IM_RST_TIMEOUT', ImRstClient::DEFAULT_TIMEOUT).'"></td></tr>';
 print '</table>';
@@ -195,11 +227,13 @@ print '<input type="submit" class="button button-save" value="'.dol_escape_htmlt
 print '</div>';
 print '</form>';
 
-print '<form method="POST" action="'.$_SERVER['PHP_SELF'].'" class="center">';
-print '<input type="hidden" name="token" value="'.newToken().'">';
-print '<input type="hidden" name="action" value="test">';
-print '<input type="submit" class="button" value="'.dol_escape_htmltag($langs->trans('IM_RST_Test')).'">';
-print '</form>';
+if ($client->mode() === ImRstClient::MODE_READ) {
+	print '<form method="POST" action="'.$_SERVER['PHP_SELF'].'" class="center">';
+	print '<input type="hidden" name="token" value="'.newToken().'">';
+	print '<input type="hidden" name="action" value="test">';
+	print '<input type="submit" class="button" value="'.dol_escape_htmltag($langs->trans('IM_RST_Test')).'">';
+	print '</form>';
+}
 
 print dol_get_fiche_end();
 

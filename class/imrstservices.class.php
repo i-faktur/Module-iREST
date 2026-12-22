@@ -29,14 +29,22 @@ dol_include_once('/irest/class/imrstdocument.class.php');
  * and request of a service to the administrator of i-REST.
  *
  * A module declares the services it uses in its descriptor, without depending on this module:
- * 'irest' => array('contract' => 1, 'services' => array('immediate_advance')). Dolibarr gives the declarations of the
- * enabled modules in $conf->modules_parts['irest']. A declaration opens nothing: the state, the labels and the answer
- * come from i-REST, and no key is read, shown nor sent here but the one of this module.
+ * 'irest' => array('contract' => 1, 'services' => array('immediate_advance')) in contract 1, and, in contract 2, the
+ * contract of each service: 'irest' => array('contract' => 2, 'services' => array('immediate_advance' => array(
+ * 'contract' => 1))) (local:STD-0003, D16). Dolibarr gives the declarations of the enabled modules in
+ * $conf->modules_parts['irest']. A declaration opens nothing: the state, the labels and the answer come from i-REST,
+ * and no key is read, shown nor sent here but the ones of the keyring of this module (ImRstKeyring).
  */
 class ImRstServices
 {
-	/** Version of the declaration read by this module. */
+	/** Version of the declaration of lot 1: a list of codes, each one spoken in contract 1. */
 	const CONTRACT = 1;
+
+	/** Versions of the declaration read by this module (local:STD-0003, D16). */
+	const CONTRACTS = array(1, 2);
+
+	/** Constant of the assignment of the services to the modules, per entity (JSON: service => modules). */
+	const ASSIGNMENTS = 'IM_RST_ASSIGNMENTS';
 
 	/** Services of this module itself, known even before it is enabled again after an update. */
 	const OWN_SERVICES = array('ticket_billing', 'entity_sync', 'quote_projects');
@@ -88,8 +96,8 @@ class ImRstServices
 	/**
 	 * Services declared by the enabled modules of the current entity.
 	 *
-	 * @return array{services:array<string,string>,ignored:array<int,string>} Module of each service, and modules whose
-	 *                                                                         declaration cannot be read
+	 * @return array{services:array<string,string>,ignored:array<int,string>,contracts:array<string,array<string,int>>,versions:array<string,int>}
+	 *         See readDeclarations()
 	 */
 	public static function declarations()
 	{
@@ -106,32 +114,110 @@ class ImRstServices
 	}
 
 	/**
-	 * Reads the declarations of modules.
+	 * Reads the declarations of modules, in contract 1 or 2.
 	 *
 	 * @param  array<string,mixed> $parts Declaration by module, as given by Dolibarr
-	 * @return array{services:array<string,string>,ignored:array<int,string>} See declarations()
+	 * @return array{services:array<string,string>,ignored:array<int,string>,contracts:array<string,array<string,int>>,versions:array<string,int>}
+	 *         First module of each service (by name), modules whose declaration cannot be read, the contract each
+	 *         module declares for each service (1 for a declaration in contract 1), and the version of the declaration
+	 *         of each module read
 	 */
 	public static function readDeclarations($parts)
 	{
-		$read = array('services' => array_fill_keys(self::OWN_SERVICES, 'irest'), 'ignored' => array());
+		$read = array('services' => array_fill_keys(self::OWN_SERVICES, 'irest'), 'ignored' => array(), 'contracts' => array(), 'versions' => array());
+		foreach (self::OWN_SERVICES as $code) {
+			$read['contracts'][$code] = array('irest' => 1);
+		}
 		ksort($parts);
 		foreach ($parts as $module => $declaration) {
 			$module = (string) $module;
-			if (!is_array($declaration) || ($declaration['contract'] ?? null) !== self::CONTRACT || !is_array($declaration['services'] ?? null)) {
+			$version = is_array($declaration) ? ($declaration['contract'] ?? null) : null;
+			if (!in_array($version, self::CONTRACTS, true) || !is_array($declaration['services'] ?? null)) {
 				$read['ignored'][] = $module;
 				continue;
 			}
-			foreach ($declaration['services'] as $code) {
-				if (!is_string($code) || !preg_match('/^[a-z][a-z_]{0,31}$/', $code)) {
+			$read['versions'][$module] = $version;
+			foreach ($declaration['services'] as $index => $entry) {
+				// Contract 1: a list of codes; contract 2: code => array('contract' => n)
+				$code = $version === 1 ? $entry : $index;
+				$contract = $version === 1 ? 1 : (is_array($entry) ? ($entry['contract'] ?? null) : null);
+				if (!is_string($code) || !preg_match('/^[a-z][a-z_]{0,31}$/', $code) || !is_int($contract) || $contract < 1 || $contract > 999) {
 					$read['ignored'][] = $module;
-				} elseif (!isset($read['services'][$code])) {
+					continue;
+				}
+				if (!isset($read['services'][$code])) {
 					$read['services'][$code] = $module;
+				}
+				if (!isset($read['contracts'][$code][$module])) {
+					$read['contracts'][$code][$module] = $contract;
 				}
 			}
 		}
 		$read['ignored'] = array_values(array_unique($read['ignored']));
 
 		return $read;
+	}
+
+	/**
+	 * Modules a service is assigned to in the current entity, among those that declare it: the choice of the
+	 * administrator of Dolibarr, else the module the catalogue of i-REST names for the service (irest:ADR-0014,
+	 * point 13; irest-dolibarr:SPEC-0006, "Après le relais").
+	 *
+	 * @param  string                                                     $service  Code of the service
+	 * @param  array{contracts:array<string,array<string,int>>}           $declared Declarations, as declarations()
+	 * @param  string                                                     $named    Module named by i-REST, '' if none
+	 * @return array<int,string>
+	 */
+	public static function assignedModules($service, $declared, $named)
+	{
+		$declaring = array_keys($declared['contracts'][$service] ?? array());
+		$chosen = self::assignments();
+		if (isset($chosen[$service])) {
+			return array_values(array_intersect($chosen[$service], $declaring));
+		}
+
+		return in_array($named, $declaring, true) ? array($named) : array();
+	}
+
+	/**
+	 * Assignments chosen by the administrator of Dolibarr in the current entity.
+	 *
+	 * @return array<string,array<int,string>> Modules by service, the services never chosen left out
+	 */
+	public static function assignments()
+	{
+		$stored = json_decode(getDolGlobalString(self::ASSIGNMENTS), true);
+		$assignments = array();
+		foreach (is_array($stored) ? $stored : array() as $service => $modules) {
+			if (is_string($service) && is_array($modules)) {
+				$assignments[$service] = array_values(array_filter($modules, 'is_string'));
+			}
+		}
+
+		return $assignments;
+	}
+
+	/**
+	 * Records the modules a service is assigned to in the current entity.
+	 *
+	 * @param  DoliDB            $db      Database handler
+	 * @param  string            $service Code of the service
+	 * @param  array<int,string> $modules Modules, among those that declare the service
+	 * @return int                        1 if OK, -1 if a module does not declare the service or nothing was saved
+	 */
+	public static function assign($db, $service, $modules)
+	{
+		global $conf;
+
+		$declaring = array_keys(self::declarations()['contracts'][$service] ?? array());
+		if (empty($declaring) || array_diff($modules, $declaring)) {
+			return -1;
+		}
+		$assignments = self::assignments();
+		$assignments[$service] = array_values(array_unique($modules));
+		ksort($assignments);
+
+		return dolibarr_set_const($db, self::ASSIGNMENTS, (string) json_encode($assignments), 'chaine', 0, '', $conf->entity) < 0 ? -1 : 1;
 	}
 
 	/**
@@ -309,15 +395,28 @@ class ImRstServices
 	 */
 	private function moduleVersion($module)
 	{
-		global $conf;
-
 		if ($module === 'irest') {
 			return ImRstClient::MODULE_VERSION;
 		}
-		$sql = "SELECT note FROM ".MAIN_DB_PREFIX."const WHERE name = '".$this->db->escape('MAIN_MODULE_'.strtoupper($module))."'";
+
+		return self::lastActivationVersion($this->db, $module);
+	}
+
+	/**
+	 * Version of a module at its last activation in the current entity, as Dolibarr records it, null when unknown.
+	 *
+	 * @param  DoliDB $db     Database handler
+	 * @param  string $module Name of the module, as in $conf->modules_parts
+	 * @return string|null
+	 */
+	public static function lastActivationVersion($db, $module)
+	{
+		global $conf;
+
+		$sql = "SELECT note FROM ".MAIN_DB_PREFIX."const WHERE name = '".$db->escape('MAIN_MODULE_'.strtoupper($module))."'";
 		$sql .= " AND entity IN (0, ".((int) $conf->entity).") ORDER BY entity DESC";
-		$resql = $this->db->query($sql);
-		$obj = $resql ? $this->db->fetch_object($resql) : null;
+		$resql = $db->query($sql);
+		$obj = $resql ? $db->fetch_object($resql) : null;
 		$note = $obj ? json_decode((string) $obj->note, true) : null;
 		$version = is_array($note) ? (string) ($note['lastactivationversion'] ?? '') : '';
 

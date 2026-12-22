@@ -12,6 +12,36 @@ All notable changes of the module i-REST (formerly "GLPI for Dolibarr (i-REST)")
   Needs an i-REST with the services; with an older one the page says so. The console gives the same states with
   `irest_install.php --services`.
 - Page "Services" declared to i-Context in `knowledge/screens.json`, so that its help opens in the panel.
+- Single point of exchange between the modules of this Dolibarr and i-REST (irest:ADR-0014, step 3):
+  - façade `class/imrstexchange.class.php`, loaded with `dol_include_once('/irest/class/imrstexchange.class.php')`:
+    `offer($service)` and `call($module, $service, $operation, $body, $options)`. It reads the offer of i-REST in
+    contract 2 (`GET /api/v1/services?contract=2`, kept 5 minutes per entity), accepts a call only for a service the
+    module declares and is assigned, chooses the key of the connection that serves the service, sends
+    `X-Irest-Client` (the module) and `X-Irest-Relay` (this module), and gives the answer back as it is. No body is
+    logged, cached or stored;
+  - sandbox: `X-Irest-Sandbox` set from the state of i-REST, read fresh by `GET /api/v1/sandbox` before an operation
+    that writes; after a `sandbox_mismatch` the offer is read again and the error given back, without a new call;
+  - keyring (`class/imrstkeyring.class.php`): per entity, the address of i-REST, the key of this Dolibarr
+    (`IM_RST_API_KEY`) and the keys of the attached connections (`IM_RST_URSSAF_KEY`, `IM_RST_PRODUCT_SHEETS_KEY`),
+    encrypted, never shown; the setup page takes them, in both modes;
+  - declarations in contract 2, `'irest' => array('contract' => 2, 'services' => array('immediate_advance' =>
+    array('contract' => 1)))`, read with those of contract 1;
+  - assignment of each service to the modules that declare it, on the page "Services" (`IM_RST_ASSIGNMENTS`); by
+    default, the module the catalogue of i-REST names;
+  - import of the settings of iAvance and i-Catalog into the keyring, entity by entity, on the page "Services"
+    (`class/imrstimport.class.php`): each key checked by `GET /api/v1/status`, none issued, replaced or removed; the
+    import stops for an entity whose addresses of i-REST differ; a sandbox setting that does not match i-REST is
+    reported. The result is kept in `IM_RST_IMPORT_RESULT`, without any key.
+  - the calls of the point of exchange are made with curl directly, not `getURLContent()`, which writes the headers
+    sent (the key) and the URL in the log of Dolibarr: http and https only, no redirection, bounded time-outs, proxy
+    and check of the certificate as set in Dolibarr; a value `.` or `..` of a parameter of a path is refused; nothing
+    that writes is sent while the connection is suspended;
+  - on the setup page, the actions need the posted form and its token, and a new address of i-REST needs every saved
+    key typed again;
+  - data set for iDemo (`class/imrstdemo.class.php`, declared in `module_parts['imdemo']`): no object; at the start of
+    a demonstration, the connection of this Dolibarr is suspended and the connection of each service whose module
+    declares the contract 2 goes to the simulation; a module in contract 1 keeps driving its own; a session already
+    open is kept, and only the sessions opened by the demonstration are closed at its end.
 
 ### Changed
 - Display name of the module: **i-REST** (was "GLPI for Dolibarr (i-REST)"), the same in French, English and German, in
