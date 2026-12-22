@@ -317,6 +317,23 @@ class ImRstExchangeTest extends TestCase
 		$this->assertContains('X-Irest-Client: iavance/1.3.0', $call['headers']);
 		$this->assertContains('X-Irest-Relay: irest-dolibarr/'.ImRstClient::MODULE_VERSION, $call['headers']);
 		$this->assertContains('X-Irest-Sandbox: 0', $call['headers']);
+		$this->assertSame('', $answer['content'], 'a sender that gives no raw text gives an empty one');
+	}
+
+	/**
+	 * An answer that is not JSON (an error page of a proxy) is given back as raw text, for the trace of the module.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerThatIsNotJsonIsGivenBackAsRawText()
+	{
+		$this->answers['GET /api/v1/immediate-advance/status'] = array('http_code' => 502, 'body' => null, 'content' => '<html>Bad gateway</html>', 'duration' => 3);
+
+		$answer = $this->exchange()->call('iavance', 'immediate_advance', 'status', null, array('version' => '1.3.0'));
+
+		$this->assertSame(502, $answer['http_code'] ?? null);
+		$this->assertNull($answer['body']);
+		$this->assertSame('<html>Bad gateway</html>', $answer['content']);
 	}
 
 	/**

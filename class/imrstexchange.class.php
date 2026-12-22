@@ -210,9 +210,10 @@ class ImRstExchange
 	 *                                             "sandbox_required": true to send only to the simulation (data
 	 *                                             of a demonstration): the mode is read fresh, and the call is
 	 *                                             refused unless a simulation session is open
-	 * @return array{http_code:int,body:mixed,duration:int,sandbox:bool,error:string,message:string}|null
+	 * @return array{http_code:int,body:mixed,content:string,duration:int,sandbox:bool,error:string,message:string}|null
 	 *                                             Answer of i-REST as it is: code (0 when i-REST cannot be reached),
-	 *                                             decoded body, duration in milliseconds, sandbox mode of the call,
+	 *                                             decoded body, raw text of the answer (kept even when it is not
+	 *                                             JSON), duration in milliseconds, sandbox mode of the call,
 	 *                                             "error" and "message" of i-REST ('' when none); null when the façade
 	 *                                             refuses the call before sending it (see $error)
 	 */
@@ -280,6 +281,7 @@ class ImRstExchange
 		return array(
 			'http_code' => $result['http_code'],
 			'body' => $answer,
+			'content' => is_string($result['content'] ?? null) ? $result['content'] : '',
 			'duration' => $result['duration'],
 			'sandbox' => $sandbox,
 			'error' => $error,
@@ -502,7 +504,7 @@ class ImRstExchange
 	 * @param  array<mixed>|null    $body    Body sent as JSON
 	 * @param  array<int,string>    $headers More headers ("Name: value")
 	 * @param  int                  $timeout Seconds
-	 * @return array{http_code:int,body:mixed,duration:int}
+	 * @return array{http_code:int,body:mixed,content?:string,duration:int}
 	 */
 	public function send($url, $key, $method, $path, $query, $body, $headers, $timeout)
 	{
@@ -520,7 +522,7 @@ class ImRstExchange
 			dol_syslog(__METHOD__.' '.$method.' '.$path.': '.$result['error'], LOG_WARNING);
 		}
 
-		return array('http_code' => $result['http_code'], 'body' => json_decode($result['content'], true), 'duration' => $duration);
+		return array('http_code' => $result['http_code'], 'body' => json_decode($result['content'], true), 'content' => $result['content'], 'duration' => $duration);
 	}
 
 	/**

@@ -17,8 +17,9 @@ All notable changes of the module i-REST (formerly "GLPI for Dolibarr (i-REST)")
     `offer($service)` and `call($module, $service, $operation, $body, $options)`. It reads the offer of i-REST in
     contract 2 (`GET /api/v1/services?contract=2`, kept 5 minutes per entity), accepts a call only for a service the
     module declares and is assigned, chooses the key of the connection that serves the service, sends
-    `X-Irest-Client` (the module) and `X-Irest-Relay` (this module), and gives the answer back as it is. No body is
-    logged, cached or stored;
+    `X-Irest-Client` (the module) and `X-Irest-Relay` (this module), and gives the answer back as it is, decoded and as
+    raw text (an answer that is not JSON stays readable for the trace of the module). No body is logged, cached or
+    stored;
   - sandbox: `X-Irest-Sandbox` set from the state of i-REST, read fresh by `GET /api/v1/sandbox` before an operation
     that writes; after a `sandbox_mismatch` the offer is read again and the error given back, without a new call;
   - keyring (`class/imrstkeyring.class.php`): per entity, the address of i-REST, the key of this Dolibarr
