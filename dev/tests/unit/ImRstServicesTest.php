@@ -264,7 +264,7 @@ class ImRstServicesTest extends TestCase
 			'text' => '1',
 		));
 
-		$this->assertSame(array('ticket_billing' => 'irest', 'entity_sync' => 'irest', 'quote_projects' => 'irest', 'immediate_advance' => 'iavance'), $read['services']);
+		$this->assertSame(array('ticket_billing' => 'irest', 'entity_sync' => 'irest', 'quote_projects' => 'irest', 'public_registers' => 'irest', 'immediate_advance' => 'iavance'), $read['services']);
 		$this->assertSame(array('future', 'odd', 'text'), $read['ignored']);
 	}
 
@@ -291,7 +291,7 @@ class ImRstServicesTest extends TestCase
 		$client = new ImRstClient();
 		$rows = $this->rows($client);
 		$this->assertSame('not_pushed', $client->error);
-		$this->assertCount(4, $rows);
+		$this->assertCount(5, $rows);
 		$this->assertSame(array('unknown'), array_values(array_unique(array_column($rows, 'state'))));
 		$this->assertSame(array(false), array_values(array_unique(array_column($rows, 'requestable'))));
 

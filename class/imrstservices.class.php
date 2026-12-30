@@ -47,7 +47,7 @@ class ImRstServices
 	const ASSIGNMENTS = 'IM_RST_ASSIGNMENTS';
 
 	/** Services of this module itself, known even before it is enabled again after an update. */
-	const OWN_SERVICES = array('ticket_billing', 'entity_sync', 'quote_projects');
+	const OWN_SERVICES = array('ticket_billing', 'entity_sync', 'quote_projects', 'public_registers');
 
 	/** States of i-REST in which a service may be asked for. */
 	const REQUESTABLE = array('available', 'refused');

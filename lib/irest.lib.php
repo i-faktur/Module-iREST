@@ -141,3 +141,23 @@ function im_rst_format_date($date)
 
 	return $time === false ? '' : (string) dol_print_date($time, 'dayhour', 'tzuserrel');
 }
+
+/**
+ * Message of a failure of the public registers (ImRstRegisters::$error).
+ *
+ * @param  string    $error Short code
+ * @param  Translate $langs Translations
+ * @return string
+ */
+function im_rst_register_error($error, $langs)
+{
+	$known = array(
+		'other_entity' => 'IM_RST_RegisterErrorOtherEntity',
+		'dictionary_refused' => 'IM_RST_RegisterErrorRefused',
+		'register_not_served' => 'IM_RST_RegisterErrorNotServed',
+		'not_filled' => 'IM_RST_RegisterNotFilled',
+		'database' => 'IM_RST_RegisterErrorDatabase',
+	);
+
+	return isset($known[$error]) ? $langs->trans($known[$error]) : $langs->trans('IM_RST_RegisterFailed', dol_escape_htmltag($error));
+}

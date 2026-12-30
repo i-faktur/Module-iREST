@@ -62,6 +62,7 @@ dol_include_once('/irest/class/imrstexchange.class.php');
 dol_include_once('/irest/class/imrstimport.class.php');
 dol_include_once('/irest/class/imrstkeyring.class.php');
 dol_include_once('/irest/class/imrstsms.class.php');
+dol_include_once('/irest/class/imrstregisters.class.php');
 
 /**
  * @var Conf $conf
@@ -70,7 +71,7 @@ dol_include_once('/irest/class/imrstsms.class.php');
  * @var User $user
  */
 
-$langs->loadLangs(array('admin', 'irest@irest'));
+$langs->loadLangs(array('admin', 'dict', 'irest@irest'));
 
 if (!$user->admin) {
 	accessforbidden();
@@ -81,7 +82,7 @@ $client = new ImRstClient();
 $services = new ImRstServices($db, $client);
 
 // The actions change data: posted form of this page only, whatever the CSRF level of the instance
-if (in_array($action, array('request', 'assign', 'import'), true) && ($_SERVER['REQUEST_METHOD'] !== 'POST' || GETPOST('token', 'alpha') === '' || GETPOST('token', 'alpha') !== currentToken())) {
+if (in_array($action, array('request', 'assign', 'import', 'register_fill', 'register_release', 'register_use'), true) && ($_SERVER['REQUEST_METHOD'] !== 'POST' || GETPOST('token', 'alpha') === '' || GETPOST('token', 'alpha') !== currentToken())) {
 	accessforbidden($langs->trans('ErrorBadValueForParameter', 'token', 'action'));
 }
 
@@ -119,6 +120,27 @@ if ($action == 'import') {
 	$import = new ImRstImport($db, new ImRstExchange($db));
 	$import->run($import->entitiesFor($user));
 	setEventMessages($langs->trans('IM_RST_ImportDone'), null, 'mesgs');
+	header('Location: '.$_SERVER['PHP_SELF']);
+	exit;
+}
+
+// Public register that fills the dictionary of the postal codes (irest:ADR-0015, point 11)
+if (in_array($action, array('register_fill', 'register_release', 'register_use'), true)) {
+	$registers = new ImRstRegisters($db);
+	$message = $langs->trans('SetupSaved');
+	if ($action == 'register_fill') {
+		$done = $registers->fill(true);
+		$message = $done === null ? '' : $langs->trans('IM_RST_RegisterFilled', (string) $done['added'], (string) $done['corrected'], (string) $done['ended']);
+	} elseif ($action == 'register_release') {
+		$message = $registers->release() ? $message : '';
+	} else {
+		$message = $registers->useDictionary(GETPOSTINT('use') === 1) ? $message : '';
+	}
+	if ($message === '') {
+		setEventMessages(im_rst_register_error($registers->error, $langs), null, 'errors');
+	} else {
+		setEventMessages($message, null, 'mesgs');
+	}
 	header('Location: '.$_SERVER['PHP_SELF']);
 	exit;
 }
@@ -313,6 +335,64 @@ if ($offer !== null && ImRstKeyring::has('sms')) {
 		}
 		print '</td></tr></table>';
 	}
+}
+
+// Public register of the postal codes: what it fills, who keeps it up to date, and whether the forms read it
+$register = ImRstRegisters::state();
+$registers = new ImRstRegisters($db, $exchange);
+$served = $offer === null ? null : $registers->served();
+if ($register !== null || $served !== null || !in_array($registers->error, array('', 'not_offered', 'not_in_service'), true)) {
+	$keeps = $register !== null && $register['entity'] === (int) $conf->entity;
+	$free = $register === null || $register['entity'] === 0;
+	$reads = getDolGlobalInt(ImRstRegisters::USE_DICTIONARY) === 1;
+	print '<br>'.load_fiche_titre($langs->trans('IM_RST_RegisterTitle'), '', '');
+	print '<span class="opacitymedium">'.$langs->trans('IM_RST_RegisterHelp').'</span><br><br>';
+	if ($served === null && $registers->error !== '') {
+		print info_admin(im_rst_register_error($registers->error, $langs), 0, 0, 'warning');
+	}
+	$shown = $served ?? $register;
+	print '<table class="noborder centpercent">';
+	if ($shown !== null) {
+		print '<tr class="oddeven"><td class="width25">'.$langs->trans('IM_RST_RegisterSource').'</td><td>'.dol_escape_htmltag($shown['source']).'</td></tr>';
+		print '<tr class="oddeven"><td>'.$langs->trans('IM_RST_RegisterCountries').'</td><td>'.dol_escape_htmltag(implode(', ', array_map(function ($code) use ($langs) {
+			return $langs->transnoentitiesnoconv('Country'.$code);
+		}, $shown['countries']))).'</td></tr>';
+	}
+	print '<tr class="oddeven"><td>'.$langs->trans('Status').'</td><td>';
+	if ($register === null) {
+		print $langs->trans('IM_RST_RegisterNotFilled');
+	} else {
+		print $langs->trans('IM_RST_RegisterFilledOn', dol_print_date($register['filled_at'], 'dayhour', 'tzuserrel'), (string) $register['lines']);
+		if ($served !== null && $served['version'] !== $register['version']) {
+			print '<br><span class="warning">'.$langs->trans('IM_RST_RegisterNewVersion').'</span>';
+		}
+		if (!$keeps) {
+			print '<br><span class="opacitymedium">'.($free ? $langs->trans('IM_RST_RegisterReleased') : $langs->trans('IM_RST_RegisterOtherEntity', (string) $register['entity'])).'</span>';
+		}
+	}
+	print '</td></tr>';
+	print '<tr class="oddeven"><td>'.$langs->trans('IM_RST_RegisterForms').'</td><td>'.$langs->trans($reads ? 'IM_RST_RegisterFormsDictionary' : 'IM_RST_RegisterFormsThirdParties').'</td></tr>';
+	print '</table>';
+	$buttons = array();
+	if ($served !== null && ($keeps || $free)) {
+		$buttons[] = array('register_fill', $keeps ? 'IM_RST_RegisterUpdate' : 'IM_RST_RegisterFill', '');
+	}
+	if ($register !== null) {
+		$buttons[] = array('register_use', $reads ? 'IM_RST_RegisterDoNotUse' : 'IM_RST_RegisterUse', $reads ? '0' : '1');
+	}
+	if ($keeps) {
+		$buttons[] = array('register_release', 'IM_RST_RegisterRelease', '');
+	}
+	print '<div class="center">';
+	foreach ($buttons as $button) {
+		print '<form method="POST" action="'.$_SERVER['PHP_SELF'].'" class="inline-block">';
+		print '<input type="hidden" name="token" value="'.newToken().'">';
+		print '<input type="hidden" name="action" value="'.$button[0].'">';
+		print $button[2] === '' ? '' : '<input type="hidden" name="use" value="'.$button[2].'">';
+		print '<input type="submit" class="button" value="'.dol_escape_htmltag($langs->trans($button[1])).'">';
+		print '</form> ';
+	}
+	print '</div>';
 }
 
 // Import of the settings of iAvance and i-Catalog, and its last result (no key is shown)

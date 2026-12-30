@@ -24,6 +24,9 @@ No open P0.
 - [x] [P1] SMS of the modules through the point of exchange (irest:ADR-0017)
       and their state on the page "Services" — done 2026-12-30, branch
       `feature/sms-service`, unit tests without network
+- [x] [P1] Postal codes and towns filled from the public registers of i-REST
+      (irest:ADR-0015, point 11) — done 2026-12-30, branch
+      `feature/public-registers`, unit tests on tables in memory
 - [ ] [P1] Trials on DoliDev: page "Services" with the SMS, call of a module
       with the simulation (test register irest-dolibarr:REF-0002)
 - [ ] [P2] Translate the texts written in French only (translation session):

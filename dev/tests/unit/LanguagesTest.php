@@ -58,7 +58,7 @@ class LanguagesTest extends TestCase
 			preg_match_all("/'(IM_RST_[A-Za-z0-9_]+)'/", (string) file_get_contents($file), $matches);
 			$used = array_merge($used, $matches[1]);
 		}
-		$constants = array('IM_RST_API_URL', 'IM_RST_API_KEY', 'IM_RST_MODE', 'IM_RST_TIMEOUT', 'IM_RST_URSSAF_KEY', 'IM_RST_PRODUCT_SHEETS_KEY', 'IM_RST_SMS_KEY', 'IM_RST_ASSIGNMENTS', 'IM_RST_IMPORT_RESULT', 'IM_RST_DEMO_OPENED');
+		$constants = array('IM_RST_API_URL', 'IM_RST_API_KEY', 'IM_RST_MODE', 'IM_RST_TIMEOUT', 'IM_RST_URSSAF_KEY', 'IM_RST_PRODUCT_SHEETS_KEY', 'IM_RST_SMS_KEY', 'IM_RST_ASSIGNMENTS', 'IM_RST_REGISTER_POSTAL_CODES', 'IM_RST_IMPORT_RESULT', 'IM_RST_DEMO_OPENED');
 		$missing = array_values(array_diff(array_unique($used), $english, $constants));
 		$this->assertSame(array(), array_values(array_filter($missing, function ($key) {
 			// Constants of the installer, and prefixes completed in the code (such as IM_RST_Element_ followed by a kind)

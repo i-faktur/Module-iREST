@@ -75,7 +75,7 @@ class modIrest extends DolibarrModules
 			'imdemo' => '/irest/class/imrstdemo.class.php',
 			// Services of i-REST this module uses, shown on its page "Services" (irest:RFC-0006, P1): any module declares
 			// its own the same way, passive, no dependency either way
-			'irest' => array('contract' => 1, 'services' => array('ticket_billing', 'entity_sync', 'quote_projects')),
+			'irest' => array('contract' => 1, 'services' => array('ticket_billing', 'entity_sync', 'quote_projects', 'public_registers')),
 		);
 
 		$this->dirs = array();
@@ -106,7 +106,23 @@ class modIrest extends DolibarrModules
 
 		$this->dictionaries = array();
 		$this->boxes = array();
-		$this->cronjobs = array();
+		// Does nothing until the administrator has filled the dictionary, and only in the entity that filled it
+		$this->cronjobs = array(
+			0 => array(
+				'label' => 'IM_RST_RegisterJob',
+				'jobtype' => 'method',
+				'class' => '/irest/class/imrstregisters.class.php',
+				'objectname' => 'ImRstRegisters',
+				'method' => 'refresh',
+				'parameters' => '',
+				'comment' => 'IM_RST_RegisterJobComment',
+				'frequency' => 1,
+				'unitfrequency' => 3600 * 24 * 7,
+				'priority' => 60,
+				'status' => 1,
+				'test' => 'isModEnabled("irest")',
+			),
+		);
 
 		$this->rights = array();
 		$r = 0;

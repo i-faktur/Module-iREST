@@ -5,6 +5,12 @@ All notable changes of the module i-REST (formerly "GLPI for Dolibarr (i-REST)")
 ## [Unreleased]
 
 ### Added
+- Postal codes and towns filled from the public registers of i-REST (irest:ADR-0015): on the page "Services", the
+  administrator fills the dictionary `llx_c_ziptown`, then has the forms read it (`MAIN_USE_ZIPTOWN_DICTIONNARY`). Only
+  missing lines are added; those of the user are never changed, and what was added is kept apart in
+  `llx_irest_register_line` so that a line removed or corrected by hand does not come back. A line that leaves the
+  register is made inactive. One entity fills it for all of them. A weekly job brings it up to date when the version has
+  changed. **Enable the module again** to create the table and the job. Texts in French only for now.
 - Service messages by SMS for the modules (irest:ADR-0017): class `ImRstSms` (`class/imrstsms.class.php`) gives the
   preview, the sending, the state and the consumption through the point of exchange. A module declares the service
   `sms` and the administrator assigns it on the page "Services"; nobody has it by default. A message that names a sender
