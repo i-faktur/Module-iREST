@@ -65,6 +65,16 @@ class ImRstRegisters
 	public $error = '';
 
 	/**
+	 * @var array<int,string> Failures, read by the scheduled job
+	 */
+	public $errors = array();
+
+	/**
+	 * @var int Entity, written by the scheduled job
+	 */
+	public $entity;
+
+	/**
 	 * @var string Text shown by the scheduled job
 	 */
 	public $output = '';
@@ -359,7 +369,10 @@ class ImRstRegisters
 	 */
 	public static function placeKey($zip, $town, $country)
 	{
-		return $zip.'|'.strtolower(dol_string_unaccent(trim($town))).'|'.$country;
+		// The index of the table takes these letters for the two they stand for
+		$town = strtr(trim($town), array('œ' => 'oe', 'Œ' => 'oe', 'æ' => 'ae', 'Æ' => 'ae', 'ß' => 'ss'));
+
+		return $zip.'|'.strtolower(dol_string_unaccent($town)).'|'.$country;
 	}
 
 	/**
@@ -447,6 +460,11 @@ class ImRstRegisters
 		}
 		$plan = self::plan($known, $own, $existing);
 
+		// A line the user changes in the meantime stays as they wrote it
+		$unchanged = function ($key) use ($own) {
+			return " AND town = '".$this->db->escape($own[$key]['town'])."' AND active = ".((int) $own[$key]['active']);
+		};
+
 		$this->db->begin();
 		$ok = true;
 		foreach (array_chunk($plan['insert'], self::BATCH, true) as $batch) {
@@ -454,11 +472,11 @@ class ImRstRegisters
 		}
 		foreach ($plan['update'] as $key => $line) {
 			$values = "town = '".$this->db->escape($line['town'])."', fk_county = ".($line['fk_county'] > 0 ? (int) $line['fk_county'] : 'NULL').", active = 1";
-			$ok = $ok && $this->run("UPDATE ".MAIN_DB_PREFIX."c_ziptown SET ".$values.", town_up = '".$this->db->escape(dol_strtoupper($line['town']))."' WHERE rowid = ".((int) $line['rowid']));
+			$ok = $ok && $this->run("UPDATE ".MAIN_DB_PREFIX."c_ziptown SET ".$values.", town_up = '".$this->db->escape(dol_strtoupper($line['town']))."' WHERE rowid = ".((int) $line['rowid']).$unchanged($key));
 			$ok = $ok && $this->run("UPDATE ".MAIN_DB_PREFIX."irest_register_line SET ".$values." WHERE register = '".$this->db->escape(self::REGISTER)."' AND line_key = '".$this->db->escape($key)."'");
 		}
 		foreach ($plan['end'] as $key => $rowid) {
-			$ok = $ok && $this->run("UPDATE ".MAIN_DB_PREFIX."c_ziptown SET active = 0 WHERE rowid = ".((int) $rowid));
+			$ok = $ok && $this->run("UPDATE ".MAIN_DB_PREFIX."c_ziptown SET active = 0 WHERE rowid = ".((int) $rowid).$unchanged($key));
 			$ok = $ok && $this->run("UPDATE ".MAIN_DB_PREFIX."irest_register_line SET active = 0 WHERE register = '".$this->db->escape(self::REGISTER)."' AND line_key = '".$this->db->escape($key)."'");
 		}
 		if (!$ok) {

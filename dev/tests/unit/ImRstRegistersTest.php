@@ -176,6 +176,7 @@ class ImRstRegistersTest extends TestCase
 
 		$this->assertSame(array('69001|69381|1'), array_keys($plan['insert']));
 		$this->assertSame(array(array(), array()), array($plan['update'], $plan['end']));
+		$this->assertSame(ImRstRegisters::placeKey('51480', 'OEUILLY', 1), ImRstRegisters::placeKey('51480', 'Œuilly', 1), 'Equal for the index of MariaDB');
 	}
 
 	/**
