@@ -21,6 +21,14 @@ No open P0.
 
 ## Current development
 
+- [x] [P1] SMS of the modules through the point of exchange (irest:ADR-0017)
+      and their state on the page "Services" — done 2026-12-30, branch
+      `feature/sms-service`, unit tests without network
+- [ ] [P1] Trials on DoliDev: page "Services" with the SMS, call of a module
+      with the simulation (test register irest-dolibarr:REF-0002)
+- [ ] [P2] Translate the texts written in French only (translation session):
+      `LanguagesTest` stays red until then
+
 Open points carried over from `.claude/notes/contexte.md` (archived on
 2026-12-16 as `#Archives/Module-iREST-contexte.2026-12-16.md`) and from the
 state check of 2026-12-16. Nothing below is done; everything is done on

@@ -71,6 +71,12 @@ class ImRstExchange
 	/** Methods of the operations. */
 	const METHODS = array('GET' => 'GET', 'POST' => 'POST', 'PUT' => 'PUT', 'PATCH' => 'PATCH', 'DELETE' => 'DELETE');
 
+	/**
+	 * Services whose operations that write nothing this module reads itself, for its page "Services", without declaring
+	 * them: code => contract. The SMS belong to the modules that declare them (irest:ADR-0017).
+	 */
+	const OWN_READINGS = array('sms' => 1);
+
 	/** States of the sandbox of a connection in i-REST. */
 	const SANDBOX_STATES = array('active', 'inactive', 'suspended');
 
@@ -78,7 +84,7 @@ class ImRstExchange
 	 * @var string Short code of the last refusal of the façade itself, '' when the last call was sent: not_configured,
 	 *             unavailable, invalid_response, contract_unsupported (of the offer), not_offered, not_in_service,
 	 *             unknown_operation, invalid_module, not_declared, not_assigned, operation_contract, missing_parameter,
-	 *             invalid_parameter, invalid_body, no_key, sandbox_unknown, sandbox_suspended, sandbox_required
+	 *             invalid_parameter, invalid_body, sender_refused, no_key, sandbox_unknown, sandbox_suspended, sandbox_required
 	 */
 	public $error = '';
 
@@ -230,6 +236,12 @@ class ImRstExchange
 
 			return null;
 		}
+		// The sender of an SMS is the one of the connection, never one a module names (irest:ADR-0017)
+		if ($service === 'sms' && $sent !== null && array_key_exists('sender', $sent)) {
+			$this->error = 'sender_refused';
+
+			return null;
+		}
 		// The mode of a writing operation is read fresh: a session closed meanwhile would otherwise let a real
 		// sending be simulated, or a simulated one be refused (irest:ADR-0014, point 12). So is the mode of any call
 		// the kept offer gives in simulation: a session closed meanwhile would otherwise give simulated answers taken
@@ -347,6 +359,10 @@ class ImRstExchange
 		}
 		$declared = ImRstServices::declarations();
 		$contract = $declared['contracts'][$service][$module] ?? null;
+		$own = $contract === null && $module === 'irest' && isset(self::OWN_READINGS[$service]);
+		if ($own) {
+			$contract = self::OWN_READINGS[$service];
+		}
 		if ($contract === null) {
 			$this->error = 'not_declared';
 
@@ -356,7 +372,7 @@ class ImRstExchange
 		if ($offered === null) {
 			return null;
 		}
-		if (!in_array($module, ImRstServices::assignedModules($service, $declared, (string) ($offered['module'] ?? '')), true)) {
+		if (!$own && !in_array($module, ImRstServices::assignedModules($service, $declared, (string) ($offered['module'] ?? '')), true)) {
 			$this->error = 'not_assigned';
 
 			return null;
@@ -377,6 +393,11 @@ class ImRstExchange
 		$path = (string) ($found['path'] ?? '');
 		if ($found === null || !isset(self::METHODS[$method]) || strpos($path, '/api/v1/') !== 0) {
 			$this->error = 'unknown_operation';
+
+			return null;
+		}
+		if ($own && !empty($found['writes'])) {
+			$this->error = 'not_declared';
 
 			return null;
 		}

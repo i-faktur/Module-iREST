@@ -61,6 +61,7 @@ dol_include_once('/irest/class/imrstservices.class.php');
 dol_include_once('/irest/class/imrstexchange.class.php');
 dol_include_once('/irest/class/imrstimport.class.php');
 dol_include_once('/irest/class/imrstkeyring.class.php');
+dol_include_once('/irest/class/imrstsms.class.php');
 
 /**
  * @var Conf $conf
@@ -285,6 +286,32 @@ if ($offer === null) {
 	// One demonstration for all the services of the entity: a session open on one connection only is shown
 	if (count(array_unique($modes)) > 1) {
 		print info_admin($langs->trans('IM_RST_ExchangeSandboxSplit'), 0, 0, 'warning');
+	}
+}
+
+// SMS: sender, consumption of the month and cap, once their connection is in service and its key is saved here
+if ($offer !== null && ImRstKeyring::has('sms')) {
+	$sms = new ImRstSms($exchange, 'irest');
+	$smsOffer = $sms->offer();
+	$smsUsage = $smsOffer === null ? null : $sms->usage();
+	print '<br>'.load_fiche_titre($langs->trans('IM_RST_SmsTitle'), '', '');
+	print '<span class="opacitymedium">'.$langs->trans('IM_RST_SmsHelp').'</span><br><br>';
+	if ($smsOffer === null) {
+		print info_admin($langs->trans('IM_RST_SmsUnavailable', dol_escape_htmltag($sms->error)), 0, 0, 'warning');
+	} else {
+		$smsClient = is_array($smsUsage['client'] ?? null) ? $smsUsage['client'] : null;
+		$smsActive = ($smsOffer['service'] ?? null) === 'active' && ($smsClient === null || !empty($smsClient['active']));
+		print '<table class="noborder centpercent">';
+		print '<tr class="oddeven"><td class="width25">'.$langs->trans('Status').'</td><td>'.$langs->trans($smsActive ? 'IM_RST_SmsActive' : 'IM_RST_SmsInactive').(!empty($smsOffer['sandbox']) ? ' <span class="warning">'.$langs->trans('IM_RST_ServiceDemonstration').'</span>' : '').'</td></tr>';
+		print '<tr class="oddeven"><td>'.$langs->trans('IM_RST_SmsSender').'</td><td>'.dol_escape_htmltag((string) ($smsOffer['sender'] ?? '')).' <span class="opacitymedium">'.dol_escape_htmltag((string) ($smsOffer['brand'] ?? '')).'</span></td></tr>';
+		print '<tr class="oddeven"><td>'.$langs->trans('IM_RST_SmsMonth').'</td><td>';
+		if ($smsClient === null) {
+			print '<span class="opacitymedium">'.$langs->trans('IM_RST_SmsNoUsage').'</span>';
+		} else {
+			print $langs->trans('IM_RST_SmsMonthUsage', (string) ((int) ($smsClient['sms'] ?? 0)), (string) ((int) ($smsClient['cap'] ?? 0)));
+			print '<br><span class="opacitymedium">'.$langs->trans('IM_RST_SmsMonthOwn', (string) ((int) ($smsUsage['own']['sms'] ?? 0))).'</span>';
+		}
+		print '</td></tr></table>';
 	}
 }
 

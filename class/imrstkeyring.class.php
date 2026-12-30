@@ -27,7 +27,7 @@ require_once DOL_DOCUMENT_ROOT.'/core/lib/security.lib.php';
 /**
  * Keyring of an entity (irest:ADR-0014, point 7; irest-dolibarr:SPEC-0002, "Point d'échange unique"): the address of
  * i-REST and one key per connection of i-REST the entity uses. The key of the connection Dolibarr is the one of the
- * setup (IM_RST_API_KEY); the keys of the attached connections (URSSAF, product sheets) have their own constant.
+ * setup (IM_RST_API_KEY); the keys of the attached connections (URSSAF, product sheets, SMS) have their own constant.
  *
  * Every key is stored encrypted (dolEncrypt(), its name ends with _KEY as for dolibarr_set_const()) and is never shown:
  * only this module reads it, to call i-REST for the service whose connection it is. A key keeps the scope of its own
@@ -46,6 +46,7 @@ class ImRstKeyring
 		'dolibarr' => 'IM_RST_API_KEY',
 		'urssaf' => 'IM_RST_URSSAF_KEY',
 		'product_sheets' => 'IM_RST_PRODUCT_SHEETS_KEY',
+		'sms' => 'IM_RST_SMS_KEY',
 	);
 
 	/**

@@ -5,6 +5,13 @@ All notable changes of the module i-REST (formerly "GLPI for Dolibarr (i-REST)")
 ## [Unreleased]
 
 ### Added
+- Service messages by SMS for the modules (irest:ADR-0017): class `ImRstSms` (`class/imrstsms.class.php`) gives the
+  preview, the sending, the state and the consumption through the point of exchange. A module declares the service
+  `sms` and the administrator assigns it on the page "Services"; nobody has it by default. A message that names a sender
+  is refused; the same identifier never makes two SMS; neither the number nor the text is kept or logged. This module is
+  no SMS engine (`MAIN_SMS_SENDMODE`). Key `IM_RST_SMS_KEY` in the keyring; the page "Services" shows
+  the state, the sender, the consumption of the month and the cap. Needs an i-REST with the SMS; texts in French only for
+  now; no real SMS tried yet.
 - Page "Services" of the setup (irest:RFC-0006, lot 1): the services of i-REST used by the enabled modules of this
   Dolibarr, their state, last run and last call, in both modes, and a button that asks the administrator of i-REST for
   a service. A module declares its services with `'irest' => array('contract' => 1, 'services' => array(…))` in its

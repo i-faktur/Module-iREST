@@ -203,9 +203,20 @@ IM_RST_ErrorInvalidRequest=i-REST n'a pas pu lire cette demande.
 
 # Point of exchange (irest:ADR-0014, step 3)
 IM_RST_ErrorKeyNotSaved=Une clé n'a pas pu être enregistrée : voir le journal.
-IM_RST_ExchangeInPush=Les opérations des services (avance immédiate, fiches produits) se font à la demande : même en mode envoi, elles demandent l'adresse d'i-REST et les clés ci-dessous.
+IM_RST_ExchangeInPush=Les opérations des services (avance immédiate, fiches produits, SMS) se font à la demande : même en mode envoi, elles demandent l'adresse d'i-REST et les clés ci-dessous.
 IM_RST_KeyOf_urssaf=Clé de la connexion URSSAF
 IM_RST_KeyOf_product_sheets=Clé de la connexion fiches produits
+IM_RST_KeyOf_sms=Clé de la connexion SMS
+IM_RST_SmsTitle=SMS de service
+IM_RST_SmsHelp=Messages de service envoyés par les modules auxquels le service SMS est attribué. Les écrans SMS de Dolibarr n'envoient rien par i-REST. Ni les numéros ni les textes ne sont gardés ici.
+IM_RST_SmsActive=Ouvert
+IM_RST_SmsInactive=Fermé ou coupé : voyez l'administrateur d'i-REST.
+IM_RST_SmsUnavailable=L'état des SMS n'a pas pu être lu (%s).
+IM_RST_SmsSender=Expéditeur
+IM_RST_SmsMonth=Ce mois-ci
+IM_RST_SmsNoUsage=Consommation non lue.
+IM_RST_SmsMonthUsage=%s SMS sur un plafond de %s
+IM_RST_SmsMonthOwn=dont %s SMS envoyés depuis ce Dolibarr
 IM_RST_KeyOfHelp=Donnée par i-REST pour la connexion rattachée à ce Dolibarr ; jamais affichée.
 IM_RST_ErrorAssignment=Attribution refusée : un module coché ne déclare pas ce service.
 IM_RST_ImportDone=Reprise des réglages faite : voir le résultat en bas de page.
